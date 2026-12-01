@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getScore, getTest, submitAnswer, waitForGrading } from '../lib/api';
-import { answeredDetail, flattenQuestions } from '../lib/answerUtils';
+import { answeredDetail, flattenQuestions, cleanAnswers } from '../lib/answerUtils';
 import { safeParse } from '../lib/safeParse';
 import { LISTENING_CHECK_SECONDS, useCountdown, useLeaveGuard } from '../lib/useAttemptSession';
 import { SKILL_CONFIG } from '../lib/skillConfig';
@@ -122,7 +122,7 @@ export default function ListeningAttemptPage() {
     try {
       // The API only queues the answer; a background worker grades it, so
       // poll the submission until its status settles.
-      const queued = await submitAnswer(Number(testId), { answers });
+      const queued = await submitAnswer(Number(testId), { answers: cleanAnswers(answers) });
       const settled = await waitForGrading(queued.id);
       if (settled.status === 'graded') {
         setScore(await getScore(settled.id));

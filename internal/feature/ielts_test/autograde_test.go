@@ -582,6 +582,23 @@ func TestAnswersMatch_FillBlank(t *testing.T) {
 	}
 }
 
+func TestAnswersMatch_IgnoresInvisibleCharacters(t *testing.T) {
+	// Vietnamese IMEs can slip a backspace control character into a text
+	// input; it shows nothing on screen, so it mustn't cost the mark.
+	q := gradableQuestion{
+		Question:  Question{AcceptedAnswers: []string{"biodiversity", "forest fires"}},
+		GroupType: QTypeNoteCompletion,
+	}
+	for _, in := range []string{"\bbiodiversity ", "bio\u200bdiversity", "\ufeffBiodiversity", "forest\u00a0 fires", "forest\n fires"} {
+		if !answersMatch(q, []string{in}) {
+			t.Errorf("expected %q to match", in)
+		}
+	}
+	if answersMatch(q, []string{"\b"}) {
+		t.Error("expected an answer of only invisible characters to fail")
+	}
+}
+
 func TestAnswersMatch_SummaryCompletionWithWordBank(t *testing.T) {
 	// HasWordBank routes summary-completion to the exact-match default path
 	// instead of the accepted_answers fill-blank rule.
