@@ -42,3 +42,18 @@ export function answeredDetail(units, answers) {
   }
   return done ? `Bạn đã làm ${done}/${total} câu.` : null;
 }
+
+// Control and zero-width characters (\p{Cc}, \p{Cf}). Vietnamese IMEs can
+// slip a backspace (U+0008) into a text input: invisible on screen, but it
+// would show up as a stray box in the review.
+const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
+
+// cleanAnswers strips invisible characters and surrounding spaces from
+// every typed answer before it's submitted. Values are strings, or arrays
+// of option keys for multiple-choice-multi.
+export function cleanAnswers(answers) {
+  const clean = (v) => (typeof v === 'string' ? v.replace(INVISIBLE, '').trim() : v);
+  return Object.fromEntries(
+    Object.entries(answers || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map(clean) : clean(v)]),
+  );
+}

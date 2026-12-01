@@ -8,6 +8,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // ---------------------------------------------------------------------------
@@ -550,8 +551,22 @@ func sameSetNormalized(a, b []string) bool {
 	return true
 }
 
+// normalizeAnswer folds an answer to the form two answers are compared in:
+// lower case, whitespace runs collapsed to one space, and invisible runes
+// dropped. Vietnamese IMEs can slip a backspace (U+0008) or a zero-width
+// rune into a text input, which looks right on screen but would otherwise
+// fail an exact match.
 func normalizeAnswer(s string) string {
-	return strings.ToLower(strings.TrimSpace(s))
+	s = strings.Map(func(r rune) rune {
+		switch {
+		case unicode.IsSpace(r):
+			return ' '
+		case unicode.IsControl(r), unicode.Is(unicode.Cf, r):
+			return -1
+		}
+		return r
+	}, s)
+	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
 // decodeAnswerStrings decodes one submitted answer value (a JSON string or
