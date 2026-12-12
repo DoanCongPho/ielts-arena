@@ -249,6 +249,12 @@ export function deleteMusic(id) {
   return request(`/api/music/${id}`, { method: 'DELETE' });
 }
 
+// reorderSharedMusic puts the shared tracks in a new order (admins only):
+// ids must list every shared track once.
+export function reorderSharedMusic(ids) {
+  return request('/api/music/shared/order', { method: 'PUT', body: JSON.stringify({ ids }) });
+}
+
 // deleteSharedMusic removes a shared track (admins only).
 export function deleteSharedMusic(id) {
   return request(`/api/music/shared/${id}`, { method: 'DELETE' });

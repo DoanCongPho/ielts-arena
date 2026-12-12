@@ -24,6 +24,7 @@ import (
 //	POST   /api/music/shared/uploads  {filename, size} -> a slot
 //	POST   /api/music/shared          {key, filename, title, license}
 //	DELETE /api/music/shared/{id}
+//	PUT    /api/music/shared/order    {ids} every shared track, in its new order
 //
 // Mounted on the /api subrouter, so RequireAuth already applies.
 type Handler struct {
@@ -43,6 +44,22 @@ func (h *Handler) MountRoutes(r *mux.Router) {
 	r.Handle("/music/shared/uploads", middleware.RequireAdmin(http.HandlerFunc(h.requestSharedUpload))).Methods(http.MethodPost)
 	r.Handle("/music/shared", middleware.RequireAdmin(http.HandlerFunc(h.confirmShared))).Methods(http.MethodPost)
 	r.Handle("/music/shared/{id:[0-9]+}", middleware.RequireAdmin(http.HandlerFunc(h.removeShared))).Methods(http.MethodDelete)
+	r.Handle("/music/shared/order", middleware.RequireAdmin(http.HandlerFunc(h.reorderShared))).Methods(http.MethodPut)
+}
+
+func (h *Handler) reorderShared(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		IDs []uint64 `json:"ids"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		httpx.WriteError(w, http.StatusBadRequest, "music.invalid_request", "ids are required")
+		return
+	}
+	if err := h.svc.ReorderShared(r.Context(), body.IDs); err != nil {
+		writeMusicError(w, "music.reorder_shared", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) requestSharedUpload(w http.ResponseWriter, r *http.Request) {
@@ -186,6 +203,8 @@ func writeMusicError(w http.ResponseWriter, code string, err error) {
 		httpx.WriteError(w, http.StatusConflict, "music.too_many", "Bạn đã có 20 bài — xoá bớt rồi tải thêm nhé.")
 	case errors.Is(err, ErrNotAudio):
 		httpx.WriteError(w, http.StatusUnsupportedMediaType, "music.not_audio", "Chỉ nhận file nhạc: mp3, m4a, aac, ogg, opus, wav, webm, flac.")
+	case errors.Is(err, ErrBadOrder):
+		httpx.WriteError(w, http.StatusConflict, "music.bad_order", "Danh sách nhạc chung vừa thay đổi — tải lại rồi sắp xếp lại nhé.")
 	case errors.Is(err, ErrTooManyShared):
 		httpx.WriteError(w, http.StatusConflict, "music.too_many", "Nhạc chung đã đủ 100 bài — xoá bớt rồi tải thêm nhé.")
 	case errors.Is(err, ErrEmptyUpload):

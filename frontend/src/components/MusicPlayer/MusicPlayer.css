@@ -315,6 +315,30 @@
   background: var(--xmas-red-fill);
 }
 
+.music-panel-grip {
+  flex-shrink: 0;
+  width: 16px;
+  margin-right: -4px;
+  border-radius: 3px;
+  color: var(--ink-400);
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+}
+
+.music-panel-grip:hover,
+.music-panel-grip:focus-visible {
+  color: var(--ink-900);
+  background: var(--paper-200);
+  outline: none;
+}
+
+.music-panel-list li.is-dragging {
+  opacity: 0.45;
+}
+
 .music-panel-name {
   display: flex;
   flex-direction: column;

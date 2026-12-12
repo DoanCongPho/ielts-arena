@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { deleteMusic, deleteSharedMusic, uploadMusic } from '../../lib/api';
+import { deleteMusic, deleteSharedMusic, reorderSharedMusic, uploadMusic } from '../../lib/api';
 import { isAdmin } from '../../lib/auth';
 import { useCarolPlayer } from '../../lib/carolPlayer';
 import { isQuietRoute } from '../../lib/quietRoutes';
@@ -14,7 +14,7 @@ const mb = (bytes) => `${(bytes / (1 << 20)).toFixed(1)} MB`;
 
 // MusicPlayer is the corner remote for the music box (lib/carolPlayer.js):
 // on/off, previous/next and volume, plus a panel listing the shared tracks
-// everyone hears (admins upload and remove them there) and "Nhạc của tôi", where a learner uploads their own songs
+// everyone hears (admins upload, remove and drag them into order there) and "Nhạc của tôi", where a learner uploads their own songs
 // (kept private to them) to play after those.
 // It hides, and the music pauses, on pages that must stay quiet.
 export default function MusicPlayer() {
@@ -126,9 +126,62 @@ function MyMusicPanel({ player, onClose }) {
   const [limits, setLimits] = useState({ max_bytes: 15 << 20, max_count: 20 });
   const admin = isAdmin();
 
+  // While an admin drags a shared track: the keys in their new order.
+  const [order, setOrder] = useState(null);
+  const [dragKey, setDragKey] = useState(null);
+
   const indexed = player.list.map((t, i) => ({ ...t, index: i }));
   const mine = indexed.filter((t) => t.kind === 'user');
-  const shared = indexed.filter((t) => t.kind === 'shared');
+  const sharedSaved = indexed.filter((t) => t.kind === 'shared');
+  const shared = order ? order.map((k) => sharedSaved.find((t) => t.key === k)).filter(Boolean) : sharedSaved;
+
+  // Moves the dragged track to where another one is.
+  function dragOver(e, overKey) {
+    e.preventDefault();
+    if (!dragKey || overKey === dragKey) return;
+    setOrder((keys) => {
+      const list = [...(keys || sharedSaved.map((t) => t.key))];
+      const from = list.indexOf(dragKey);
+      const to = list.indexOf(overKey);
+      if (from < 0 || to < 0) return keys;
+      list.splice(to, 0, ...list.splice(from, 1));
+      return list;
+    });
+  }
+
+  // Saves an order (keys) if it differs from the saved one.
+  async function saveOrder(keys) {
+    setDragKey(null);
+    if (!keys || keys.join() === sharedSaved.map((t) => t.key).join()) {
+      setOrder(null);
+      return;
+    }
+    setOrder(keys);
+    setBusy(true);
+    setError('');
+    try {
+      await reorderSharedMusic(keys.map((k) => sharedSaved.find((t) => t.key === k).id));
+      await player.refresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOrder(null);
+      setBusy(false);
+    }
+  }
+
+  // ↑/↓ on a track's grip moves it one place.
+  function nudge(e, key) {
+    const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const keys = shared.map((t) => t.key);
+    const from = keys.indexOf(key);
+    const to = from + step;
+    if (to < 0 || to >= keys.length) return;
+    keys.splice(to, 0, ...keys.splice(from, 1));
+    saveOrder(keys).then(() => document.querySelector(`[data-grip="${key}"]`)?.focus());
+  }
 
   // opts.shared: the files go to the shared list (admins only).
   async function handleFiles(files, opts = {}) {
@@ -178,11 +231,40 @@ function MyMusicPanel({ player, onClose }) {
     }
   }
 
-  function trackList(tracks, canDelete) {
+  function trackList(tracks, canDelete, reorderable = false) {
     return (
       <ol className="music-panel-list">
         {tracks.map((t) => (
-          <li key={t.key} className={t.index === player.index && player.on ? 'is-current' : ''}>
+          <li
+            key={t.key}
+            className={`${t.index === player.index && player.on ? 'is-current' : ''} ${dragKey === t.key ? 'is-dragging' : ''}`}
+            onDragOver={reorderable ? (e) => dragOver(e, t.key) : undefined}
+            onDrop={reorderable ? (e) => e.preventDefault() : undefined}
+          >
+            {reorderable && (
+              <span
+                className="music-panel-grip"
+                data-grip={t.key}
+                draggable={!busy}
+                tabIndex={busy ? -1 : 0}
+                role="button"
+                aria-label={`Kéo để đổi thứ tự "${t.title}" (hoặc dùng phím ↑ ↓)`}
+                title="Kéo để đổi thứ tự"
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', t.key);
+                  // Drag the whole row, not just the grip.
+                  const row = e.currentTarget.closest('li');
+                  if (row) e.dataTransfer.setDragImage(row, 12, row.offsetHeight / 2);
+                  setDragKey(t.key);
+                  setOrder(sharedSaved.map((s) => s.key));
+                }}
+                onDragEnd={() => saveOrder(order)}
+                onKeyDown={(e) => nudge(e, t.key)}
+              >
+                ⠿
+              </span>
+            )}
             <button
               type="button"
               className="music-panel-play"
@@ -234,7 +316,7 @@ function MyMusicPanel({ player, onClose }) {
           <p className="music-panel-note">
             Mọi người đều nghe.{shared.length ? '' : ' Chưa có bài nào — đang phát nhạc Noel có sẵn.'}
           </p>
-          {shared.length > 0 && trackList(shared, admin)}
+          {shared.length > 0 && trackList(shared, admin, admin && shared.length > 1)}
           {admin && (
             <div className="music-panel-admin">
               <input

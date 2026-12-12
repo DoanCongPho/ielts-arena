@@ -55,6 +55,7 @@ type Service interface {
 	RequestSharedUpload(ctx context.Context, filename string, size int) (*UploadSlot, error)
 	ConfirmShared(ctx context.Context, adminID uint64, key, filename, title, license string) (*TrackView, error)
 	DeleteShared(ctx context.Context, id uint64) error
+	ReorderShared(ctx context.Context, ids []uint64) error
 }
 
 type service struct {
