@@ -41,17 +41,21 @@ type Track struct {
 	CreatedAt   time.Time
 }
 
-// TrackView is a track as its owner's player sees it.
+// TrackView is a track as a player sees it: one of the caller's own, or a
+// shared one (which carries its licence note).
 type TrackView struct {
 	ID        uint64    `json:"id"`
 	Title     string    `json:"title"`
+	License   string    `json:"license,omitempty"`
 	URL       string    `json:"url"`
 	SizeBytes int       `json:"size_bytes"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 type Library struct {
-	Tracks   []TrackView `json:"tracks"`
+	Tracks []TrackView `json:"tracks"`
+	// Shared are the tracks every learner hears (shared.go).
+	Shared   []TrackView `json:"shared"`
 	MaxBytes int         `json:"max_bytes"`
 	MaxCount int         `json:"max_count"`
 }

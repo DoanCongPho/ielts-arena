@@ -2,9 +2,11 @@ import { useSyncExternalStore } from 'react';
 import { CAROLS } from './carols';
 import { getMusic } from './api';
 
-// carolPlayer plays the carols in lib/carols.js as a music box, synthesised
-// with Web Audio — no audio files — followed by the learner's own uploads
-// (GET /api/music), which play through an <audio> element. It's a module singleton, so music keeps
+// carolPlayer plays the shared tracks an admin uploaded for everyone, or,
+// while there are none, the carols in lib/carols.js as a music box,
+// synthesised with Web Audio (no audio files); then the learner's own
+// uploads. Shared tracks and uploads (GET /api/music) play through an
+// <audio> element. It's a module singleton, so music keeps
 // playing while pages change; the MusicPlayer component is only its remote
 // control. Notes are scheduled a little ahead on the AudioContext clock
 // (the usual lookahead pattern), so timing doesn't depend on React or on
@@ -33,12 +35,21 @@ function loadPrefs() {
   }
 }
 
-let state = { ...loadPrefs(), blocked: false, playing: false, userTracks: [], libraryLoaded: false };
+let state = { ...loadPrefs(), blocked: false, playing: false, sharedTracks: [], userTracks: [], libraryLoaded: false };
 
-// The playlist: the carols, then the learner's uploads.
+// The playlist: the shared tracks (or the carols while there are none),
+// then the learner's uploads.
 function playlist() {
+  const shared = state.sharedTracks.map((t) => ({
+    kind: 'shared',
+    key: `shared:${t.id}`,
+    title: t.title,
+    license: t.license,
+    url: t.url,
+    id: t.id,
+  }));
   return [
-    ...CAROLS.map((c, i) => ({ kind: 'carol', key: `carol:${c.id}`, title: c.title, carol: i })),
+    ...(shared.length ? shared : CAROLS.map((c, i) => ({ kind: 'carol', key: `carol:${c.id}`, title: c.title, carol: i }))),
     ...state.userTracks.map((t) => ({ kind: 'user', key: `user:${t.id}`, title: t.title, url: t.url, id: t.id })),
   ];
 }
@@ -335,13 +346,12 @@ function advance() {
   sync();
 }
 
-// loadLibrary fetches the learner's uploads into the playlist, keeping the
-// current track selected if it's still there.
+// loadLibrary fetches the shared tracks and the learner's uploads into the
+// playlist, keeping the current track selected if it's still there.
 export async function loadLibrary() {
   const lib = await getMusic();
   const keep = current()?.key;
-  const tracks = lib?.tracks || [];
-  state = { ...state, userTracks: tracks, libraryLoaded: true };
+  state = { ...state, sharedTracks: lib?.shared || [], userTracks: lib?.tracks || [], libraryLoaded: true };
   const index = playlist().findIndex((t) => t.key === keep);
   setState({ track: index >= 0 ? index : Math.min(state.track, playlist().length - 1) });
   return lib;
