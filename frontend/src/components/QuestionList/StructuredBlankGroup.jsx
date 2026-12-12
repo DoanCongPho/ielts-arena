@@ -100,6 +100,12 @@ function MarkedLines({ lines, shared, keyPrefix }) {
 // flow-chart-completion, and form-completion. The i-th "{{gap}}" marker
 // found in the structure (in document order) is answered by the i-th
 // entry in group.questions — see gapText.js.
+// Sources draw a flow-chart's connectors as lines of their own ("↓").
+// They're shown as arrows between the boxed steps, not as steps.
+function isFlowArrow(step) {
+  return /^[\s↓⬇→]+$/.test(String(step ?? '')) && String(step ?? '').trim() !== '';
+}
+
 export default function StructuredBlankGroup({ group, answers, onChange, disabled, results, highlights, onHighlightRemove, skill }) {
   const picker = useChipPicker({ disabled, onChange });
   const wordBank = group.has_word_bank && group.word_bank?.length ? group.word_bank : null;
@@ -153,9 +159,17 @@ export default function StructuredBlankGroup({ group, answers, onChange, disable
 
       {group.question_type === 'flow-chart-completion' && group.flow_structure && (
         <ol className="structured-flow">
-          {resolveGapLines(group.flow_structure.steps, group.questions).map((segments, i) => (
-            <li key={i}>{renderSegments(segments, shared, key('flow', i))}</li>
-          ))}
+          {resolveGapLines(group.flow_structure.steps, group.questions).map((segments, i) =>
+            isFlowArrow(group.flow_structure.steps[i]) ? (
+              <li key={i} className="structured-flow-arrow" aria-hidden="true">
+                ↓
+              </li>
+            ) : (
+              <li key={i} className="structured-flow-step">
+                {renderSegments(segments, shared, key('flow', i))}
+              </li>
+            ),
+          )}
         </ol>
       )}
 

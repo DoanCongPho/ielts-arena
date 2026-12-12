@@ -686,7 +686,34 @@ def convert_group(qset, order, skill="reading"):
         else:
             group["questions"] = [{"question_order": q["order"], **fill_answers(q)} for q in qs]
 
+    if qtype in LETTER_BANK_TYPES:
+        attach_letter_bank(group, qset)
+
     return group
+
+
+# Structured types whose gaps are sometimes answered with a letter from a
+# box of options printed beside the structure ("Choose FIVE answers from
+# the box", "Choose the correct letter, A-G"). summary-completion keeps its
+# own word-bank handling above, where the answer becomes a bare key.
+LETTER_BANK_TYPES = ("table-completion", "form-completion", "flow-chart-completion", "note-completion")
+
+
+def attach_letter_bank(group, qset):
+    """Keep the set's shared options as the group's word bank, so the box
+    is shown with the structure. Answers stay as accepted_answers: grading
+    compares the letter, case-insensitively, either way."""
+    bank = options(qset.get("options"))
+    if not bank:
+        return
+    ids = {o["id"].upper() for o in bank}
+    for q in group["questions"]:
+        if str(q["answer"]).upper() not in ids:
+            raise ConvertError(
+                f"set {qset.get('title')!r}: answer {q['answer']!r} to question {q['question_order']} is not in its box of options"
+            )
+    group["has_word_bank"] = True
+    group["word_bank"] = bank
 
 
 # ---------------------------------------------------------------------------
