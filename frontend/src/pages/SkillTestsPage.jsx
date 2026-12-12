@@ -30,8 +30,9 @@ export default function SkillTestsPage() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  // Reading and listening: the test whose screen is being chosen (the
-  // app's own, or the exam's — ModeChooser).
+  // Reading and listening: {test, untimed} while the learner picks the
+  // screen to take it on (ModeChooser). The card's two buttons set whether
+  // it's timed: "Luyện tập" without the clock, "Thi" with it.
   const [choosing, setChoosing] = useState(null);
 
   // Reset the task filter whenever the skill changes so a filter key from a
@@ -180,11 +181,13 @@ export default function SkillTestsPage() {
                   key={t.id}
                   padding="compact"
                   className="test-card"
-                  onClick={() => (config.examPath ? setChoosing(t) : navigate(config.attemptPath(t.id)))}
+                  onClick={() =>
+                    config.examPath ? setChoosing({ test: t, untimed: true }) : navigate(config.attemptPath(t.id))
+                  }
                 >
                   {christmas && (
                     <span className="test-card-ornament" aria-hidden="true">
-                      <Ornament size={76} />
+                      <Ornament size={config.examPath ? 58 : 76} />
                     </span>
                   )}
                   {t.thumbnail_url && (
@@ -210,6 +213,30 @@ export default function SkillTestsPage() {
                     {t.thumbnail_url && content?.image_url && (
                       <p className="test-card-subtitle text-body-sm">• Có biểu đồ</p>
                     )}
+                    {config.examPath && (
+                      <div className="test-card-modes">
+                        <Button
+                          variant="secondary"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setChoosing({ test: t, untimed: true });
+                          }}
+                        >
+                          Luyện tập
+                          <span className="test-card-mode-note">Không tính giờ</span>
+                        </Button>
+                        <Button
+                          variant="primary"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setChoosing({ test: t, untimed: false });
+                          }}
+                        >
+                          Thi
+                          <span className="test-card-mode-note">Có đồng hồ</span>
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </Card>
               );
@@ -233,11 +260,13 @@ export default function SkillTestsPage() {
       )}
 
       <ModeChooser
-        test={choosing}
-        title={choosing && [seriesLabel(choosing), cardLabel(choosing)].filter(Boolean).join(' · ')}
+        open={!!choosing}
+        untimed={choosing?.untimed}
+        title={choosing && [seriesLabel(choosing.test), cardLabel(choosing.test)].filter(Boolean).join(' · ')}
         onClose={() => setChoosing(null)}
-        onChoose={(mode, untimed) => {
-          const path = mode === 'exam' ? config.examPath(choosing.id) : config.attemptPath(choosing.id);
+        onChoose={(mode) => {
+          const { test, untimed } = choosing;
+          const path = mode === 'exam' ? config.examPath(test.id) : config.attemptPath(test.id);
           navigate(untimed ? `${path}?${UNTIMED_QUERY}` : path);
         }}
       />

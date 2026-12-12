@@ -213,6 +213,30 @@
   padding-top: var(--space-4);
 }
 
+/* Reading and listening: "Luyện tập" (untimed) and "Thi" (timed), each
+   opening the screen chooser. */
+.test-card-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.test-card-modes .ui-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-block: var(--space-2);
+  line-height: 1.2;
+}
+
+.test-card-mode-note {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
 .test-card-subtitle {
   margin-top: var(--space-2);
   color: var(--ink-400);

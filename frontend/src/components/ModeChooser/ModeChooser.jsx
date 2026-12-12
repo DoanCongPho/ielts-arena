@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import './ModeChooser.css';
 
 const LAST_MODE_KEY = 'attempt-mode';
-const UNTIMED_KEY = 'attempt-untimed';
 
 const MODES = [
   {
@@ -17,16 +16,14 @@ const MODES = [
   },
 ];
 
-// ModeChooser asks, when a reading or listening test is opened, which
-// screen to take it on: the app's own (the practice pages) or one laid out
-// like the computer-delivered exam (ExamPage). Both have highlighting and
-// notes. Either can be taken without the clock ("Không tính giờ"). The
-// last choices are remembered: the screen has focus the next time, so Enter
-// repeats it, and the clock box keeps its tick.
-export default function ModeChooser({ test, title, onChoose, onClose }) {
+// ModeChooser asks, once the learner has picked "Luyện tập" (untimed) or
+// "Thi" (timed) on a reading or listening test, which screen to take it on:
+// the app's own (the practice pages) or one laid out like the
+// computer-delivered exam (ExamPage). Both have highlighting and notes. The
+// last screen chosen is remembered and has focus the next time, so Enter
+// repeats it.
+export default function ModeChooser({ open, untimed, title, onChoose, onClose }) {
   const ref = useRef(null);
-  const open = !!test;
-  const [untimed, setUntimed] = useState(() => read(UNTIMED_KEY) === '1');
 
   useEffect(() => {
     const dialog = ref.current;
@@ -43,11 +40,10 @@ export default function ModeChooser({ test, title, onChoose, onClose }) {
   function choose(mode) {
     try {
       localStorage.setItem(LAST_MODE_KEY, mode);
-      localStorage.setItem(UNTIMED_KEY, untimed ? '1' : '0');
     } catch {
       // ignore
     }
-    onChoose(mode, untimed);
+    onChoose(mode);
   }
 
   return (
@@ -70,7 +66,12 @@ export default function ModeChooser({ test, title, onChoose, onClose }) {
             <h2 id="mode-chooser-title" className="text-h3">
               Chọn giao diện làm bài
             </h2>
-            {title && <p className="mode-chooser-test text-body-sm">{title}</p>}
+            <p className="mode-chooser-test text-body-sm">
+              {title && <span>{title} · </span>}
+              <strong className={`mode-chooser-timing ${untimed ? '' : 'is-timed'}`}>
+                {untimed ? 'Luyện tập · không tính giờ' : 'Thi · có đồng hồ, hết giờ tự nộp'}
+              </strong>
+            </p>
           </div>
           <button type="button" className="mode-chooser-close" onClick={onClose} aria-label="Đóng">
             ✕
@@ -98,14 +99,6 @@ export default function ModeChooser({ test, title, onChoose, onClose }) {
             </button>
           ))}
         </div>
-
-        <label className="mode-untimed">
-          <input type="checkbox" checked={untimed} onChange={(e) => setUntimed(e.target.checked)} />
-          <span>
-            <strong>Không tính giờ</strong>
-            <span className="mode-untimed-hint">Luyện thoải mái: không đếm ngược, không tự nộp khi hết giờ.</span>
-          </span>
-        </label>
       </div>
     </dialog>
   );

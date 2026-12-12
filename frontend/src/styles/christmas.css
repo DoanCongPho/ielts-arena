@@ -116,6 +116,12 @@
   animation: xmas-swing 0.9s ease-in-out;
 }
 
+/* A card with the Luyện tập / Thi buttons: the ornament sits beside the
+   tags, above the buttons. */
+.test-card:has(.test-card-modes) .test-card-ornament {
+  top: 42px;
+}
+
 @keyframes xmas-swing {
   0%,
   100% {
