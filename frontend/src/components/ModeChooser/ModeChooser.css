@@ -179,35 +179,12 @@
   border-top: 1px solid var(--exam-line);
 }
 
-.mode-untimed {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--paper-50);
-  cursor: pointer;
-  font-size: 14px;
+.mode-chooser-timing {
+  color: var(--ink-700);
 }
 
-.mode-untimed input {
-  width: 18px;
-  height: 18px;
-  margin: 1px 0 0;
-  accent-color: var(--ink-900);
-  cursor: pointer;
-}
-
-.mode-untimed > span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mode-untimed-hint {
-  font-size: 13px;
-  color: var(--ink-400);
+.mode-chooser-timing.is-timed {
+  color: var(--error-600);
 }
 
 @media (max-width: 560px) {
