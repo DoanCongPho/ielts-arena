@@ -44,12 +44,15 @@ type Track struct {
 // TrackView is a track as a player sees it: one of the caller's own, or a
 // shared one (which carries its licence note).
 type TrackView struct {
-	ID        uint64    `json:"id"`
-	Title     string    `json:"title"`
-	License   string    `json:"license,omitempty"`
-	URL       string    `json:"url"`
-	SizeBytes int       `json:"size_bytes"`
-	CreatedAt time.Time `json:"created_at"`
+	ID      uint64 `json:"id"`
+	Title   string `json:"title"`
+	License string `json:"license,omitempty"`
+	// RequestStatus is, on one of the caller's own tracks, where its latest
+	// proposal for the shared list stands: pending, approved or rejected.
+	RequestStatus string    `json:"request_status,omitempty"`
+	URL           string    `json:"url"`
+	SizeBytes     int       `json:"size_bytes"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 type Library struct {

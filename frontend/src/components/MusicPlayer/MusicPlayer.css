@@ -315,6 +315,67 @@
   background: var(--xmas-red-fill);
 }
 
+.music-panel-propose,
+.music-panel-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.music-panel-propose {
+  border: 1px solid var(--xmas-green-600);
+  background: var(--surface-0);
+  color: var(--xmas-green-800);
+  cursor: pointer;
+}
+
+.music-panel-propose:hover:not(:disabled) {
+  background: var(--xmas-green-fill);
+}
+
+.music-panel-badge {
+  background: var(--paper-200);
+  color: var(--ink-700);
+}
+
+.music-panel-badge.is-approved {
+  background: var(--xmas-green-fill);
+  color: var(--xmas-green-800);
+}
+
+.music-panel-requests {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-2) 0;
+  border: 1px dashed var(--xmas-gold-500);
+  border-radius: var(--radius-sm);
+}
+
+.music-panel-requests-head {
+  display: block;
+  padding: 0 var(--space-1) var(--space-1);
+  font-size: 12px;
+}
+
+.music-panel-approve {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--xmas-green-600);
+  border-radius: 50%;
+  background: var(--surface-0);
+  color: var(--xmas-green-800);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.music-panel-approve:hover:not(:disabled) {
+  background: var(--xmas-green-fill);
+}
+
 .music-panel-grip {
   flex-shrink: 0;
   width: 16px;

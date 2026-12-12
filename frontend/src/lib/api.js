@@ -249,6 +249,23 @@ export function deleteMusic(id) {
   return request(`/api/music/${id}`, { method: 'DELETE' });
 }
 
+// requestShareMusic proposes one of the caller's own tracks for the shared
+// list; an admin approves or rejects it.
+export function requestShareMusic(id) {
+  return request(`/api/music/${id}/share-request`, { method: 'POST' });
+}
+
+// getShareRequests lists learners' proposals waiting for an admin:
+// [{id, track_id, title, url, user_name, created_at}].
+export function getShareRequests() {
+  return request('/api/music/shared/requests');
+}
+
+// decideShareRequest approves ('approve') or rejects ('reject') a proposal.
+export function decideShareRequest(id, decision) {
+  return request(`/api/music/shared/requests/${id}/${decision}`, { method: 'POST' });
+}
+
 // reorderSharedMusic puts the shared tracks in a new order (admins only):
 // ids must list every shared track once.
 export function reorderSharedMusic(ids) {

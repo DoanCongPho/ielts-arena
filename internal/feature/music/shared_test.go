@@ -90,7 +90,7 @@ func uploadShared(svc Service, store *memStore, filename, license string, body [
 
 func TestSharedTrackIsInEveryLearnersLibrary(t *testing.T) {
 	shared, store := &memShared{}, newMemStore()
-	svc := NewService(&memRepo{}, shared, store)
+	svc := NewService(&memRepo{}, shared, newMemRequests(), store)
 
 	v, err := uploadShared(svc, store, "Snow Waltz.mp3", "  CC0 ·\n pixabay.com/music/123 ", mp3)
 	if err != nil {
@@ -115,7 +115,7 @@ func TestSharedTrackIsInEveryLearnersLibrary(t *testing.T) {
 
 func TestSharedTrackNeedsNoLicence(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	v, err := uploadShared(svc, store, "a.mp3", "   ", mp3)
 	if err != nil {
 		t.Fatalf("upload without a licence: %v", err)
@@ -127,7 +127,7 @@ func TestSharedTrackNeedsNoLicence(t *testing.T) {
 
 func TestSharedConfirmOnlyTakesSharedKeys(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	ctx := context.Background()
 	// A learner's own upload can't be turned into a shared track.
 	slot, err := svc.RequestUpload(ctx, 5, "a.mp3", len(mp3))
@@ -147,7 +147,7 @@ func TestSharedConfirmOnlyTakesSharedKeys(t *testing.T) {
 
 func TestSharedUploadRefusesWhatIsNotAudio(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	if _, err := uploadShared(svc, store, "page.mp3", "CC0", []byte("<html>hi</html>")); !errors.Is(err, ErrNotAudio) {
 		t.Fatalf("err = %v, want ErrNotAudio", err)
 	}
@@ -158,7 +158,7 @@ func TestSharedUploadRefusesWhatIsNotAudio(t *testing.T) {
 
 func TestDeleteSharedRemovesRowAndObject(t *testing.T) {
 	shared, store := &memShared{}, newMemStore()
-	svc := NewService(&memRepo{}, shared, store)
+	svc := NewService(&memRepo{}, shared, newMemRequests(), store)
 	v, err := uploadShared(svc, store, "a.mp3", "CC0", mp3)
 	if err != nil {
 		t.Fatal(err)
@@ -189,7 +189,7 @@ func sharedTitles(t *testing.T, svc Service) []string {
 
 func TestReorderSharedChangesThePlayOrder(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	var ids []uint64
 	for _, name := range []string{"A.mp3", "B.mp3", "C.mp3"} {
 		v, err := uploadShared(svc, store, name, "", mp3)
@@ -218,7 +218,7 @@ func TestReorderSharedChangesThePlayOrder(t *testing.T) {
 
 func TestReorderSharedNeedsEveryTrackOnce(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	a, _ := uploadShared(svc, store, "A.mp3", "", mp3)
 	b, _ := uploadShared(svc, store, "B.mp3", "", mp3)
 	for _, ids := range [][]uint64{{a.ID}, {a.ID, a.ID}, {a.ID, 99}, {a.ID, b.ID, 99}} {
