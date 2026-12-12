@@ -10,7 +10,8 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// Handler serves GET /api/leaderboard?sort=xp|attempts&limit=N. Mounted
+// Handler serves GET
+// /api/leaderboard?sort=xp|attempts&period=all|week&limit=N. Mounted
 // on the /api subrouter, so RequireAuth already applies.
 type Handler struct {
 	svc Service
@@ -31,7 +32,7 @@ func (h *Handler) getBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	board, err := h.svc.Board(r.Context(), Sort(r.URL.Query().Get("sort")), userID, limit)
+	board, err := h.svc.Board(r.Context(), Sort(r.URL.Query().Get("sort")), Period(r.URL.Query().Get("period")), userID, limit)
 	if err != nil {
 		httpx.WriteInternalError(w, "leaderboard.get", err)
 		return

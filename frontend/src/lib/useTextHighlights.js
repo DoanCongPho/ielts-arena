@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { mergeRanges, textOffset } from './highlightText';
+import { mergeRanges, offsetIn, snapToWords } from './highlightText';
 import { collectWords } from './vocab';
 
 // useTextHighlights is the attempt pages' highlighter, like the one in the
 // real IELTS on-screen test: select text anywhere inside the area (spread
-// areaProps onto it) and a floating "Tô đậm" button (HighlightToolbar,
-// given `selection`, `apply` and `toolbarRef`) marks it; clicking a mark
-// removes it. Highlights are kept per `scope` — the active passage or
+// areaProps onto it) and a floating menu (HighlightToolbar, given
+// `selection`, `apply` and `toolbarRef`) marks it; clicking a mark
+// removes it. A selection may run across several texts (a question into
+// its options, a table row past its blanks): each gets its own part, and
+// every part is widened to whole words. Highlights are kept per `scope` — the active passage or
 // section — then by the id of the HighlightableText they're in (see its
 // data-highlight-key), so `ranges` is what the current scope's texts
 // render. Never submitted.
@@ -51,55 +53,52 @@ export function useTextHighlights(scope, { storageKey } = {}) {
     return () => document.removeEventListener('mousedown', handleDocMouseDown);
   }, []);
 
-  // On mouseup, the nearest ancestor with data-highlight-key identifies
-  // which text element was selected, and offsets are computed relative to
-  // it, so distinct elements never share one bucket of character ranges.
+  // On mouseup, every text element (data-highlight-key) the selection
+  // touches gets a part, with offsets relative to that element, so
+  // distinct elements never share one bucket of character ranges.
   function onMouseUp() {
-    const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+    const parts = selectedParts(areaRef.current);
+    if (!parts) {
       setSelection(null);
       return;
     }
-    const range = sel.getRangeAt(0);
-    const anchorEl =
-      range.commonAncestorContainer.nodeType === Node.TEXT_NODE
-        ? range.commonAncestorContainer.parentElement
-        : range.commonAncestorContainer;
-    const targetEl = anchorEl?.closest?.('[data-highlight-key]');
-    if (!targetEl) {
-      setSelection(null);
-      return;
-    }
-    const from = textOffset(targetEl, range.startContainer, range.startOffset);
-    const to = textOffset(targetEl, range.endContainer, range.endOffset);
-    const start = Math.min(from, to);
-    const end = Math.max(from, to);
-    if (start === end) {
-      setSelection(null);
-      return;
-    }
-    const rect = range.getBoundingClientRect();
+    const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
     setSelection({
-      key: targetEl.dataset.highlightKey,
-      text: targetEl.textContent,
-      start,
-      end,
+      parts,
+      excerpt: parts.map((p) => p.text.slice(p.start, p.end)).join(' … '),
       x: rect.left + rect.width / 2,
       y: rect.top,
     });
   }
 
-  function apply() {
-    if (!selection) return;
-    const { key, text, start, end } = selection;
-    setHighlights((prev) => {
-      const scoped = { ...(prev[scope] || {}) };
-      scoped[key] = mergeRanges([...(scoped[key] || []), { start, end }]);
-      return { ...prev, [scope]: scoped };
-    });
-    setTexts((prev) => ({ ...prev, [scope]: { ...(prev[scope] || {}), [key]: text } }));
+  function clear() {
     window.getSelection()?.removeAllRanges();
     setSelection(null);
+  }
+
+  function apply() {
+    if (!selection) return;
+    const { parts } = selection;
+    setHighlights((prev) => {
+      const scoped = { ...(prev[scope] || {}) };
+      for (const { key, start, end } of parts) {
+        scoped[key] = mergeRanges([...(scoped[key] || []), { start, end }]);
+      }
+      return { ...prev, [scope]: scoped };
+    });
+    setTexts((prev) => {
+      const scoped = { ...(prev[scope] || {}) };
+      for (const { key, text } of parts) scoped[key] = text;
+      return { ...prev, [scope]: scoped };
+    });
+    clear();
+  }
+
+  // take hands the selection to something else (a note) and clears it.
+  function take() {
+    const s = selection;
+    clear();
+    return s;
   }
 
   // removeAt drops highlights by where they are: [{scope, key, start, end}].
@@ -124,8 +123,28 @@ export function useTextHighlights(scope, { storageKey } = {}) {
     removeWord: (w) => removeAt(w.at),
     selection,
     apply,
+    take,
     toolbarRef,
   };
+}
+
+// selectedParts turns the page's selection into one {key, text, start, end}
+// per highlightable text it covers inside `area`, each widened to whole
+// words, or null when nothing highlightable is selected.
+function selectedParts(area) {
+  const sel = window.getSelection();
+  if (!area || !sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+  const range = sel.getRangeAt(0);
+  const parts = [];
+  for (const el of area.querySelectorAll('[data-highlight-key]')) {
+    if (!range.intersectsNode(el)) continue;
+    const text = el.textContent;
+    const from = el.contains(range.startContainer) ? offsetIn(el, range.startContainer, range.startOffset) : 0;
+    const to = el.contains(range.endContainer) ? offsetIn(el, range.endContainer, range.endOffset) : text.length;
+    const { start, end } = snapToWords(text, Math.min(from, to), Math.max(from, to));
+    if (end > start) parts.push({ key: el.dataset.highlightKey, text, start, end });
+  }
+  return parts.length ? parts : null;
 }
 
 // The browser may refuse storage (private mode, blocked site data); the

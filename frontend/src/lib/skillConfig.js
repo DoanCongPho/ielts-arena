@@ -56,6 +56,8 @@ export const SKILL_CONFIG = {
     enabled: true,
     colorToken: 'reading',
     attemptPath: (id) => `/practice/reading/${id}`,
+    // The exam view (ExamPage), laid out like the computer-delivered test.
+    examPath: (id) => `/exam/reading/${id}`,
     taskFilters: SERIES_FILTERS,
     taskTypeLabel: (taskType) => {
       if (taskType.startsWith('passage')) return taskType.replace('passage', 'Passage ');
@@ -78,6 +80,7 @@ export const SKILL_CONFIG = {
     enabled: true,
     colorToken: 'listening',
     attemptPath: (id) => `/practice/listening/${id}`,
+    examPath: (id) => `/exam/listening/${id}`,
     taskFilters: SERIES_FILTERS,
     taskTypeLabel: (taskType) => {
       if (taskType.startsWith('section')) return taskType.replace('section', 'Section ');

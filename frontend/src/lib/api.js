@@ -273,13 +273,14 @@ export async function uploadMusic(file, { title = '', onProgress } = {}) {
 
 // --- Leaderboard ---
 
-// getLeaderboard ranks learners by 'xp' or 'attempts' (finished tests):
-// {sort, total, entries: [{rank, user_id, name, image_url, equipped_avatar,
+// getLeaderboard ranks learners by 'xp' or 'attempts' (finished tests)
+// over `period`, 'week' (since Monday 00:00 Vietnam time) or 'all':
+// {sort, period, week_start, week_end, total, entries: [{rank, user_id, name, image_url, equipped_avatar,
 // equipped_frame, level, xp, attempts, skills: {reading, listening,
 // writing, speaking}, is_me}], me} — `me` is the caller's row when it's
 // below the entries shown.
-export function getLeaderboard(sort = 'xp', limit = 50) {
-  const params = new URLSearchParams({ sort, limit: String(limit) });
+export function getLeaderboard(sort = 'xp', period = 'all', limit = 50) {
+  const params = new URLSearchParams({ sort, period, limit: String(limit) });
   return request(`/api/leaderboard?${params}`);
 }
 

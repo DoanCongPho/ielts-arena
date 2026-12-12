@@ -80,7 +80,7 @@ export default function MatchingDragDrop({ group, answers, onChange, disabled, r
             return (
               <div key={order} id={`question-${order}`} className={itemClass}>
                 <p className="question-item-text">
-                  <span className="question-item-number">Câu {order}</span>{' '}
+                  <span className="question-item-number"><span className="question-item-number-word">Câu </span>{order}</span>{' '}
                   <HighlightableText id={textKey} text={q.text} ranges={highlights?.[textKey]} onRemoveRange={onHighlightRemove} />
                 </p>
 

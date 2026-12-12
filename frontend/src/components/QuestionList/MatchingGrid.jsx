@@ -21,9 +21,14 @@ export default function MatchingGrid({ group, options, answers, onChange, disabl
     <div className="matching-grid">
       {legend.length > 0 && (
         <ul className="matching-grid-legend">
-          {legend.map((o) => (
-            <li key={o.id}>{optionLabel(o)}</li>
-          ))}
+          {legend.map((o) => {
+            const key = `g-${group.group_order}-opt-${o.id}`;
+            return (
+              <li key={o.id}>
+                <HighlightableText id={key} text={optionLabel(o)} ranges={highlights?.[key]} onRemoveRange={onHighlightRemove} />
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -50,7 +55,7 @@ export default function MatchingGrid({ group, options, answers, onChange, disabl
               return (
                 <tr key={order} id={`question-${order}`} className={rowClass}>
                   <th scope="row" className="matching-grid-question">
-                    <span className="question-item-number">Câu {order}</span>{' '}
+                    <span className="question-item-number"><span className="question-item-number-word">Câu </span>{order}</span>{' '}
                     <HighlightableText id={textKey} text={q.text} ranges={highlights?.[textKey]} onRemoveRange={onHighlightRemove} />
                     {result && !result.correct && (
                       <span className="question-item-correct-answer matching-grid-answer">

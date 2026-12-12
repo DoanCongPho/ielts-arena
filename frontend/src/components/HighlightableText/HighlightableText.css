@@ -24,3 +24,16 @@
 .reading-highlight-mark:hover {
   outline: 1px dashed var(--gold-600);
 }
+
+/* Text a note is pinned to (useNotes): a blue wash and underline, so it
+   still reads apart from a yellow highlight on the same words. */
+.note-mark {
+  background: var(--note-fill);
+  color: inherit;
+  border-bottom: 2px solid var(--note-line);
+  cursor: pointer;
+}
+
+.reading-highlight-mark.note-mark {
+  background: var(--highlighter-yellow);
+}

@@ -1,0 +1,194 @@
+/* The notes side panel: fixed to the right edge, full height. Pages give
+   their content room for it with .with-notes-panel (padding-right). */
+.notes-panel {
+  --notes-panel-width: 320px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: var(--notes-panel-width);
+  background: var(--surface-0);
+  border-left: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-900);
+}
+
+.with-notes-panel {
+  padding-right: calc(320px + var(--space-4)) !important;
+}
+
+.notes-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.notes-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.notes-panel-eye {
+  margin-left: auto;
+  margin-right: var(--space-1);
+}
+
+.notes-panel-close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-700);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.notes-panel-close:hover {
+  background: var(--paper-50);
+}
+
+.notes-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.notes-panel-empty {
+  margin: var(--space-4) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-400);
+}
+
+.notes-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--paper-50);
+  border-radius: var(--radius-sm);
+}
+
+.notes-card-ref {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+
+.notes-card-ref strong {
+  flex-shrink: 0;
+}
+
+.notes-card-ref span {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--ink-700);
+}
+
+.notes-card-ref:hover span {
+  text-decoration: underline;
+}
+
+.notes-card-body {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 72px;
+  padding: var(--space-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-900);
+}
+
+.notes-card-body:focus {
+  outline: 2px solid var(--note-line);
+  outline-offset: -1px;
+}
+
+.notes-card-delete {
+  align-self: flex-end;
+  padding: 2px var(--space-2);
+  border: none;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+  cursor: pointer;
+}
+
+.notes-card-delete:hover {
+  color: var(--error-600);
+}
+
+.notes-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  color: var(--ink-900);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-toggle:hover,
+.notes-toggle-open {
+  background: var(--paper-50);
+  border-color: var(--hairline-strong);
+}
+
+.notes-toggle-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--note-line);
+  color: var(--surface-0);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .with-notes-panel {
+    padding-right: var(--space-4) !important;
+  }
+}
+
+.attempt-header .notes-toggle {
+  margin-left: var(--space-2);
+}

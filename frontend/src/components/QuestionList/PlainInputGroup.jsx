@@ -23,7 +23,7 @@ export default function PlainInputGroup({ group, answers, onChange, disabled, re
           return (
             <div key={order} id={`question-${order}`} className={itemClass}>
               <p className="question-item-text">
-                <span className="question-item-number">Câu {order}</span>{' '}
+                <span className="question-item-number"><span className="question-item-number-word">Câu </span>{order}</span>{' '}
                 <HighlightableText id={textKey} text={q.text} ranges={highlights?.[textKey]} onRemoveRange={onHighlightRemove} />
                 {group.word_limit ? <span className="question-item-hint"> (tối đa {group.word_limit} từ)</span> : null}
               </p>

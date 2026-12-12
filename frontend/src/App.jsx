@@ -11,6 +11,7 @@ import SkillTestsPage from './pages/SkillTestsPage';
 import WritingAttemptPage from './pages/WritingAttemptPage';
 import ReadingAttemptPage from './pages/ReadingAttemptPage';
 import ListeningAttemptPage from './pages/ListeningAttemptPage';
+import ExamPage from './pages/ExamPage';
 import SpeakingAttemptPage from './pages/SpeakingAttemptPage';
 import SpeakingComposerPage from './pages/SpeakingComposerPage';
 import SubmissionsPage from './pages/SubmissionsPage';
@@ -81,6 +82,11 @@ export default function App() {
         <Route path="/practice/listening/:testId" element={
           <PrivateRoute focus>
             <ListeningAttemptPage />
+          </PrivateRoute>
+        } />
+        <Route path="/exam/:skill/:testId" element={
+          <PrivateRoute focus>
+            <ExamPage />
           </PrivateRoute>
         } />
         <Route path="/practice/speaking/custom/new" element={

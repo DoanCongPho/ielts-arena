@@ -27,6 +27,10 @@ function questionRangeLabel(group) {
   return min === max ? `Câu ${min}` : `Câu ${min}-${max}`;
 }
 
+function examRangeLabel(group) {
+  return questionRangeLabel(group).replace(/^Câu (\d+)-(\d+)$/, 'Questions $1–$2').replace(/^Câu (\d+)$/, 'Question $1');
+}
+
 // GroupBlock renders one question_group's shared header (range + shared
 // instructions), then dispatches to the control appropriate for its
 // question_type.
@@ -40,6 +44,8 @@ export default function GroupBlock({ group, answers, onChange, disabled, results
         <SkillTag skill={skill} className="question-group-range">
           {questionRangeLabel(group)}
         </SkillTag>
+        {/* The exam view (ExamPage) heads a group the way the paper does. */}
+        <h4 className="question-group-exam-range">{examRangeLabel(group)}</h4>
         <HighlightableText
           as="p"
           className="question-group-instructions"

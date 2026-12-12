@@ -15,14 +15,16 @@ export function splitHighlightSegments(text, ranges) {
   return segments;
 }
 
-// splitLayeredSegments is splitHighlightSegments with a second, read-only
-// layer: `evidence` ranges (passage text the answer key cites). Segments
-// break wherever either layer starts or ends. A segment inside a user
+// splitLayeredSegments is splitHighlightSegments with more layers:
+// `evidence` ranges (passage text the answer key cites, read-only) and
+// `notes` ranges ({start, end, id}: text a note is pinned to). Segments
+// break wherever any layer starts or ends. A segment inside a user
 // highlight carries the start/end of that whole highlight, so
-// click-to-remove still matches the stored range when evidence splits it.
-export function splitLayeredSegments(text, ranges, evidence) {
+// click-to-remove still matches the stored range when another layer
+// splits it; one inside a note carries that note's id.
+export function splitLayeredSegments(text, ranges, evidence, notes = []) {
   const cuts = new Set([0, text.length]);
-  for (const r of [...ranges, ...evidence]) {
+  for (const r of [...ranges, ...evidence, ...notes]) {
     cuts.add(r.start);
     cuts.add(r.end);
   }
@@ -31,10 +33,12 @@ export function splitLayeredSegments(text, ranges, evidence) {
   for (let i = 0; i < points.length - 1; i++) {
     const [a, b] = [points[i], points[i + 1]];
     const owner = ranges.find((r) => r.start <= a && b <= r.end);
+    const note = notes.find((r) => r.start <= a && b <= r.end);
     segments.push({
       text: text.slice(a, b),
       highlighted: !!owner,
       evidence: evidence.some((r) => r.start <= a && b <= r.end),
+      noteId: note?.id,
       start: owner?.start,
       end: owner?.end,
     });
@@ -59,33 +63,37 @@ export function mergeRanges(ranges) {
   return merged;
 }
 
-// textOffset computes how many characters into `container`'s full text
-// content a given (node, offset) DOM position is — i.e. converts a
-// Range boundary into a plain-text character index, walking the
-// container's text nodes in document order. Needed because the container
-// may already be split into multiple text/<mark> nodes from prior
-// highlights, so a raw DOM offset isn't a plain-text offset on its own.
-export function textOffset(container, targetNode, targetOffset) {
-  let offset = 0;
-  let found = false;
-
-  function walk(node) {
-    if (found) return;
-    if (node === targetNode) {
-      offset += targetOffset;
-      found = true;
-      return;
-    }
-    if (node.nodeType === Node.TEXT_NODE) {
-      offset += node.textContent.length;
-    } else {
-      for (const child of node.childNodes) {
-        walk(child);
-        if (found) return;
-      }
-    }
+// offsetIn is how many characters of `container`'s text come before the
+// DOM position (node, offset): a plain-text index, even though the
+// container may already be split into several text and <mark> nodes by
+// earlier highlights. It also takes positions given as an element and a
+// child index, which is what browsers report
+// when a selection starts or ends between elements (on a <mark>, at the
+// edge of a table cell, after a drag past the end of a line).
+export function offsetIn(container, node, offset) {
+  const r = document.createRange();
+  r.selectNodeContents(container);
+  try {
+    r.setEnd(node, offset);
+  } catch {
+    return 0;
   }
+  return r.toString().length;
+}
 
-  walk(container);
-  return offset;
+const WORD_CHAR = /[\p{L}\p{N}'’]/u;
+
+// snapToWords widens [start, end) in `text` so it never cuts a word in two:
+// a selection made by dragging rarely starts or stops exactly on a word's
+// edge, and half a word highlighted ("s pottery differs from othe") reads
+// as a mistake. Space and punctuation at either end are dropped.
+export function snapToWords(text, start, end) {
+  let a = start;
+  let b = end;
+  while (a < b && /\s/.test(text[a])) a++;
+  while (b > a && /\s/.test(text[b - 1])) b--;
+  if (a >= b) return { start: a, end: a };
+  while (a > 0 && WORD_CHAR.test(text[a - 1]) && WORD_CHAR.test(text[a])) a--;
+  while (b < text.length && WORD_CHAR.test(text[b - 1]) && WORD_CHAR.test(text[b])) b++;
+  return { start: a, end: b };
 }

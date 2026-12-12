@@ -329,6 +329,10 @@
   vertical-align: middle;
 }
 
+.gap-input::placeholder {
+  color: transparent;
+}
+
 .gap-input:focus {
   outline: none;
   border-bottom-color: var(--listening-600);
@@ -573,4 +577,9 @@
 .matching-grid-answer {
   display: block;
   margin-top: var(--space-1);
+}
+
+/* Shown only in the exam view (ExamPage). */
+.question-group-exam-range {
+  display: none;
 }

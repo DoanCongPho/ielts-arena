@@ -15,6 +15,14 @@ function optionLabel(opt) {
   return opt.id === opt.text ? opt.text : `${opt.id}. ${opt.text}`;
 }
 
+// Selecting an option's text to highlight it ends in a click on its
+// <label>, which would also pick that option: a click that leaves text
+// selected is a highlight, not an answer.
+function keepSelection(e) {
+  const sel = window.getSelection();
+  if (sel && !sel.isCollapsed) e.preventDefault();
+}
+
 // ChoiceControl covers fixed true/false/not-given and yes/no/not-given
 // radios, multiple-choice radios, and multiple-choice-multi checkboxes
 // (capped at select_count). The matching-* family and map-plan-labelling
@@ -49,13 +57,15 @@ export default function ChoiceControl({ group, answers, onChange, disabled, resu
         return (
           <div key={order} id={`question-${order}`} className={itemClass}>
             <p className="question-item-text">
-              <span className="question-item-number">Câu {questionNumberLabel(order, span)}</span>{' '}
+              <span className="question-item-number"><span className="question-item-number-word">Câu </span>{questionNumberLabel(order, span)}</span>{' '}
               <HighlightableText id={textKey} text={q.text} ranges={highlights?.[textKey]} onRemoveRange={onHighlightRemove} />
             </p>
 
             <div className="question-item-options">
-              {options.map((opt) => (
-                <label key={opt.id} className="question-item-option">
+              {options.map((opt) => {
+                const optKey = `q-${order}-opt-${opt.id}`;
+                return (
+                <label key={opt.id} className="question-item-option" onClick={keepSelection}>
                   <input
                     type={isMulti ? 'checkbox' : 'radio'}
                     name={isMulti ? undefined : `q-${order}`}
@@ -63,9 +73,15 @@ export default function ChoiceControl({ group, answers, onChange, disabled, resu
                     disabled={disabled}
                     onChange={() => (isMulti ? toggleMulti(opt.id) : onChange?.(order, opt.id))}
                   />
-                  {optionLabel(opt)}
+                  {/* TRUE/FALSE/NOT GIVEN say nothing to mark. */}
+                  {opt.id === opt.text ? (
+                    optionLabel(opt)
+                  ) : (
+                    <HighlightableText id={optKey} text={optionLabel(opt)} ranges={highlights?.[optKey]} onRemoveRange={onHighlightRemove} />
+                  )}
                 </label>
-              ))}
+                );
+              })}
             </div>
 
             {result && !result.correct && (

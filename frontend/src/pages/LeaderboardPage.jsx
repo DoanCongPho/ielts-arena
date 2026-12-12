@@ -13,6 +13,11 @@ const SORTS = [
   { key: 'attempts', label: 'Theo số bài' },
 ];
 
+const PERIODS = [
+  { key: 'week', label: 'Tuần này' },
+  { key: 'all', label: 'Mọi lúc' },
+];
+
 const SKILLS = [
   { key: 'reading', short: 'R', label: 'Reading' },
   { key: 'listening', short: 'L', label: 'Listening' },
@@ -23,26 +28,30 @@ const SKILLS = [
 const fmt = (n) => n.toLocaleString('vi-VN');
 
 // LeaderboardPage is the "Bảng vàng": a wooden board hung with Christmas
-// pine, ranking learners by lifetime XP or by tests finished, with each
-// learner's tests per skill. The top three stand on a podium.
+// pine, ranking learners by XP or by tests finished — this week (from
+// Monday, Vietnam time) or of all time — with each learner's tests per
+// skill. The top three stand on a podium.
 export default function LeaderboardPage() {
   const navigate = useNavigate();
   const [sort, setSort] = useState('xp');
+  const [period, setPeriod] = useState('week');
   const [board, setBoard] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     setError('');
-    getLeaderboard(sort)
+    getLeaderboard(sort, period)
       .then((b) => !cancelled && setBoard(b))
       .catch((err) => !cancelled && setError(err.message));
     return () => {
       cancelled = true;
     };
-  }, [sort]);
+  }, [sort, period]);
 
-  const entries = board?.sort === sort ? board.entries : [];
+  // A board for other tabs (still loading the new one) isn't shown.
+  const current = board?.sort === sort && board?.period === period;
+  const entries = current ? board.entries : [];
   const podium = entries.slice(0, 3);
   const rest = entries.slice(3);
 
@@ -77,7 +86,25 @@ export default function LeaderboardPage() {
           <p className="lb-sign-sub">IELTS Arena · Mùa Giáng sinh</p>
         </div>
 
-        <div className="lb-sorts" role="tablist">
+        <div className="lb-periods" role="tablist" aria-label="Khoảng thời gian">
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              role="tab"
+              aria-selected={period === p.key}
+              className={`lb-period ${period === p.key ? 'lb-period-active' : ''}`}
+              onClick={() => setPeriod(p.key)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        {current && board.week_start && (
+          <p className="lb-week-range">{weekRange(board.week_start, board.week_end)}</p>
+        )}
+
+        <div className="lb-sorts" role="tablist" aria-label="Xếp theo">
           {SORTS.map((s) => (
             <button
               key={s.key}
@@ -93,9 +120,13 @@ export default function LeaderboardPage() {
         </div>
 
         {error && <p className="lb-status lb-status-error">{error}</p>}
-        {!error && !board && <p className="lb-status">Đang treo bảng...</p>}
-        {board && entries.length === 0 && !error && (
-          <p className="lb-status">Chưa có ai trên bảng — làm một đề để ghi tên mình nhé!</p>
+        {!error && !current && <p className="lb-status">Đang treo bảng...</p>}
+        {current && entries.length === 0 && !error && (
+          <p className="lb-status">
+            {period === 'week'
+              ? 'Tuần này chưa có ai trên bảng — làm một đề để ghi tên mình đầu tiên nhé!'
+              : 'Chưa có ai trên bảng — làm một đề để ghi tên mình nhé!'}
+          </p>
         )}
 
         {podium.length > 0 && (
@@ -137,19 +168,13 @@ export default function LeaderboardPage() {
           </ol>
         )}
 
-        {board?.me && board.sort === sort && (
+        {current && board.me && (
           <>
             <div className="lb-gap" aria-hidden="true">• • •</div>
             <ol className="lb-list">
               <Row entry={board.me} score={score(board.me)} subScore={subScore(board.me)} />
             </ol>
           </>
-        )}
-
-        {board && entries.length > 0 && (
-          <p className="lb-footnote">
-            {fmt(board.total)} người trên bảng · chỉ tính bài đã chấm xong · XP là tổng XP đã kiếm (đổi quà không làm giảm)
-          </p>
         )}
 
         <div className="lb-corner lb-corner-left" aria-hidden="true">
@@ -163,6 +188,18 @@ export default function LeaderboardPage() {
       </section>
     </div>
   );
+}
+
+// weekRange labels the weekly board's dates, Monday to Sunday, as the
+// learners' (Vietnam) calendar reads them: "Tuần 07/12 – 13/12".
+function weekRange(start, end) {
+  const day = (iso, back = 0) =>
+    new Date(new Date(iso).getTime() - back).toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      timeZone: 'Asia/Ho_Chi_Minh',
+    });
+  return `Tuần ${day(start)} – ${day(end, 1)}`;
 }
 
 function Row({ entry: e, score, subScore }) {
