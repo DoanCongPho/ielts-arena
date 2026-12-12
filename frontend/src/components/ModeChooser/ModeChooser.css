@@ -1,0 +1,217 @@
+.mode-chooser {
+  margin: auto;
+  width: min(640px, calc(100vw - 2 * var(--space-5)));
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-0);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-modal);
+}
+
+.mode-chooser::backdrop {
+  background: rgba(22, 35, 63, 0.4); /* as ConfirmDialog's backdrop */
+}
+
+.mode-chooser-body {
+  padding: var(--space-5);
+}
+
+.mode-chooser-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.mode-chooser-test {
+  margin-top: var(--space-1);
+  color: var(--ink-400);
+}
+
+.mode-chooser-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-700);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mode-chooser-close:hover {
+  background: var(--paper-50);
+}
+
+.mode-chooser-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.mode-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-0);
+  color: var(--ink-900);
+  text-align: left;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.mode-option:hover,
+.mode-option:focus-visible {
+  border-color: var(--ink-900);
+  box-shadow: var(--shadow-sm);
+  outline: none;
+}
+
+.mode-option-title {
+  font-size: 15px;
+}
+
+.mode-option-points {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-700);
+}
+
+/* A small sketch of each screen. */
+.mode-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 104px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.mode-preview > span {
+  display: block;
+  border-radius: 3px;
+}
+
+.mode-preview-top {
+  height: 10px;
+}
+
+.mode-preview-bar {
+  height: 12px;
+}
+
+.mode-preview-cols {
+  flex: 1;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.mode-preview-cols > span {
+  display: block;
+  border-radius: 3px;
+}
+
+.mode-preview-foot {
+  height: 10px;
+}
+
+.mode-preview-practice {
+  background: var(--paper-200);
+}
+
+.mode-preview-practice .mode-preview-top {
+  width: 40%;
+  margin-left: auto;
+  background: var(--surface-0);
+}
+
+.mode-preview-practice .mode-preview-bar {
+  background: var(--ink-900);
+}
+
+.mode-preview-practice .mode-preview-cols > span {
+  background: var(--surface-0);
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-preview-practice .mode-preview-foot {
+  background: var(--reading-fill);
+}
+
+.mode-preview-exam {
+  background: var(--surface-0);
+  border: 1px solid var(--exam-line);
+}
+
+.mode-preview-exam .mode-preview-top {
+  border-radius: 0;
+  border-bottom: 1px solid var(--exam-line);
+}
+
+.mode-preview-exam .mode-preview-bar {
+  background: var(--exam-panel);
+  border: 1px solid var(--exam-panel-line);
+}
+
+.mode-preview-exam .mode-preview-cols > span {
+  border-radius: 0;
+  background: repeating-linear-gradient(var(--exam-bar) 0 2px, transparent 2px 7px);
+}
+
+.mode-preview-exam .mode-preview-cols > span:first-child {
+  border-right: 2px solid var(--exam-box);
+}
+
+.mode-preview-exam .mode-preview-foot {
+  border-radius: 0;
+  background: var(--exam-foot);
+  border-top: 1px solid var(--exam-line);
+}
+
+.mode-untimed {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--paper-50);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.mode-untimed input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--ink-900);
+  cursor: pointer;
+}
+
+.mode-untimed > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mode-untimed-hint {
+  font-size: 13px;
+  color: var(--ink-400);
+}
+
+@media (max-width: 560px) {
+  .mode-chooser-options {
+    grid-template-columns: 1fr;
+  }
+}

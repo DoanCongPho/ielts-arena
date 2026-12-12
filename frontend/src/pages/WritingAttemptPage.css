@@ -49,6 +49,10 @@
   color: var(--error-600);
 }
 
+.attempt-timer-untimed {
+  color: var(--ink-400);
+}
+
 .attempt-header {
   display: flex;
   align-items: center;

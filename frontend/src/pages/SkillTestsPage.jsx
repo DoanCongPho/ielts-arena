@@ -7,6 +7,8 @@ import Button from '../components/ui/Button/Button';
 import SkillTag from '../components/ui/SkillTag/SkillTag';
 import Card from '../components/ui/Card/Card';
 import CustomSpeakingList from '../components/CustomSpeakingList/CustomSpeakingList';
+import ModeChooser from '../components/ModeChooser/ModeChooser';
+import { UNTIMED_QUERY } from '../lib/useAttemptSession';
 import { Bauble, Bell, Garland, GiftBox, HollySprig, PineTree } from '../components/ChristmasLayer/ornaments';
 import { useChristmasTheme } from '../lib/seasonalTheme';
 import './PracticePage.css';
@@ -28,6 +30,9 @@ export default function SkillTestsPage() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // Reading and listening: the test whose screen is being chosen (the
+  // app's own, or the exam's — ModeChooser).
+  const [choosing, setChoosing] = useState(null);
 
   // Reset the task filter whenever the skill changes so a filter key from a
   // different skill's filter set (e.g. "task1" while switching to reading)
@@ -175,7 +180,7 @@ export default function SkillTestsPage() {
                   key={t.id}
                   padding="compact"
                   className="test-card"
-                  onClick={() => navigate(config.attemptPath(t.id))}
+                  onClick={() => (config.examPath ? setChoosing(t) : navigate(config.attemptPath(t.id)))}
                 >
                   {christmas && (
                     <span className="test-card-ornament" aria-hidden="true">
@@ -226,6 +231,16 @@ export default function SkillTestsPage() {
           </Button>
         </div>
       )}
+
+      <ModeChooser
+        test={choosing}
+        title={choosing && [seriesLabel(choosing), cardLabel(choosing)].filter(Boolean).join(' · ')}
+        onClose={() => setChoosing(null)}
+        onChoose={(mode, untimed) => {
+          const path = mode === 'exam' ? config.examPath(choosing.id) : config.attemptPath(choosing.id);
+          navigate(untimed ? `${path}?${UNTIMED_QUERY}` : path);
+        }}
+      />
     </div>
   );
 }

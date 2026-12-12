@@ -1,0 +1,788 @@
+/* The exam view (ExamPage): the look of the computer-delivered IELTS
+   screen — white, Arial, thin grey rules, thick grey scrollbars, boxed
+   answer fields with the question number inside, no cards. */
+.exam-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-0);
+  color: var(--exam-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.exam-page-loading {
+  align-items: center;
+  justify-content: center;
+}
+
+.exam-error {
+  color: var(--error-600);
+}
+
+.exam-error-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 70;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-0);
+  border: 1px solid var(--error-600);
+  border-radius: 4px;
+  box-shadow: var(--shadow-modal);
+}
+
+/* --- top bar --- */
+.exam-top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--exam-line);
+}
+
+.exam-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 1.1;
+}
+
+.exam-brand-name {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gold-600);
+}
+
+.exam-brand-name b {
+  color: var(--exam-ink);
+}
+
+.exam-brand-sub {
+  font-size: 8px;
+  color: var(--exam-muted);
+}
+
+.exam-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.exam-title strong {
+  font-size: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.exam-title span {
+  font-size: 14px;
+}
+
+.exam-title .exam-time-low {
+  color: var(--error-600);
+  font-weight: 700;
+}
+
+.exam-top-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.exam-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--exam-ink);
+}
+
+.exam-icon-off {
+  color: var(--error-600);
+}
+
+.exam-menu {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.exam-menu:hover,
+.exam-menu-open {
+  background: var(--exam-submit);
+}
+
+.exam-menu-dot {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--exam-focus);
+}
+
+/* --- listening player --- */
+.exam-audio-strip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--exam-line);
+}
+
+/* --- start / submitting overlay --- */
+.exam-start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: rgba(22, 35, 63, 0.4); /* as ConfirmDialog's backdrop */
+}
+
+.exam-start-card {
+  width: min(560px, 100%);
+  padding: 28px;
+  background: var(--surface-0);
+  border-radius: 4px;
+  box-shadow: var(--shadow-modal);
+}
+
+.exam-submitting {
+  width: auto;
+  font-weight: 700;
+}
+
+.exam-rules h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.exam-rules ul {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  line-height: 1.6;
+  color: var(--exam-muted);
+}
+
+.exam-start-button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  background: var(--exam-ink);
+  color: var(--surface-0);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exam-start-button:hover {
+  background: var(--exam-key);
+}
+
+/* --- part instructions --- */
+.exam-part-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 16px 16px 12px;
+  padding: 12px 16px;
+  background: var(--exam-panel);
+  border: 1px solid var(--exam-panel-line);
+  border-radius: 4px;
+  font-size: 15px;
+}
+
+/* --- passage | questions --- */
+.exam-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.exam-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+
+.exam-pane {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 16px 110px;
+  scrollbar-width: auto;
+  scrollbar-color: var(--exam-scroll) var(--exam-scroll-track);
+}
+
+.exam-pane::-webkit-scrollbar {
+  width: 20px;
+}
+
+.exam-pane::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.exam-pane::-webkit-scrollbar-thumb {
+  background: var(--exam-scroll);
+  border: 0;
+  border-radius: 0;
+}
+
+.exam-questions {
+  padding-right: 56px;
+}
+
+.exam-main > .exam-questions-wrap .exam-questions {
+  padding-left: 24px;
+}
+
+.exam-passage-title {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.exam-passage p {
+  margin: 0 0 16px;
+}
+
+.exam-paragraph-label {
+  font-weight: 700;
+}
+
+.exam-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.exam-divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--exam-box);
+}
+
+.exam-divider span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--surface-0);
+  border: 1px solid var(--exam-box);
+  border-radius: 2px;
+  font-size: 16px;
+}
+
+/* Bookmark the question being worked on, at the pane's right edge (the
+   wrapper doesn't scroll, so it stays put). */
+.exam-questions-wrap {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.exam-main > .exam-questions-wrap {
+  flex: 1;
+}
+
+.exam-questions-wrap > .exam-questions {
+  flex: 1;
+}
+
+.exam-bookmark {
+  position: absolute;
+  top: 228px;
+  right: 26px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--exam-ink);
+  cursor: pointer;
+}
+
+.exam-bookmark-on {
+  color: var(--exam-focus);
+}
+
+.exam-arrows {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.exam-arrows button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 4px;
+  background: var(--exam-ink);
+  color: var(--surface-0);
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.exam-arrows button:first-child {
+  background: var(--exam-key);
+}
+
+/* At either end the arrow stays drawn, as on the exam screen; it just
+   does nothing. */
+.exam-arrows button:disabled {
+  cursor: default;
+}
+
+/* --- bottom bar --- */
+.exam-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  height: 58px;
+  border-top: 1px solid var(--exam-line);
+  background: var(--exam-foot);
+}
+
+.exam-nav-parts {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 24px;
+}
+
+.exam-nav-parts::-webkit-scrollbar {
+  display: none;
+}
+
+.exam-nav-part {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--exam-ink);
+}
+
+button.exam-nav-part {
+  gap: 20px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button.exam-nav-part:hover {
+  background: var(--exam-submit);
+}
+
+.exam-nav-numbers {
+  display: flex;
+  gap: 4px;
+}
+
+.exam-nav-number {
+  position: relative;
+  min-width: 20px;
+  height: 26px;
+  padding: 0 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--exam-ink);
+  cursor: pointer;
+}
+
+/* Every number has a bar over it, filled in once it's answered, as on the
+   exam screen. */
+.exam-nav-number::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -2px;
+  right: -2px;
+  height: 3px;
+  background: var(--exam-bar);
+}
+
+.exam-nav-answered::before {
+  background: var(--exam-ink);
+}
+
+.exam-nav-number:hover {
+  text-decoration: underline;
+}
+
+.exam-nav-current {
+  border-color: var(--exam-focus);
+}
+
+.exam-nav-flagged::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  border-style: solid;
+  border-width: 0 7px 7px 0;
+  border-color: transparent var(--exam-focus) transparent transparent;
+}
+
+.exam-submit {
+  flex-shrink: 0;
+  width: 70px;
+  border: none;
+  background: var(--exam-submit);
+  color: var(--exam-ink);
+  cursor: pointer;
+}
+
+.exam-submit:hover {
+  background: var(--exam-ink);
+  color: var(--surface-0);
+}
+
+/* --- the selection menu: white, icons over their labels --- */
+.exam-page .reading-highlight-toolbar {
+  gap: 0;
+  padding: 2px;
+  background: var(--surface-0);
+  color: var(--exam-ink);
+  border: 1px solid var(--exam-line);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.exam-page .reading-highlight-action {
+  min-width: 52px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.exam-page .reading-highlight-action:hover {
+  background: var(--exam-submit);
+}
+
+/* --- the notes panel, flat like the rest --- */
+.exam-page .notes-panel {
+  font-family: Arial, Helvetica, sans-serif;
+  border-left-color: var(--exam-line);
+  box-shadow: none;
+}
+
+.exam-page .notes-panel-head {
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--exam-line);
+}
+
+.exam-page .notes-panel-head h2 {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.exam-page .notes-panel-close {
+  font-size: 22px;
+  color: var(--exam-ink);
+}
+
+.exam-page .notes-panel-list {
+  padding: 16px 12px;
+}
+
+.exam-page .notes-card {
+  gap: 6px;
+  padding: 12px;
+  background: var(--exam-panel);
+  border-radius: 0;
+}
+
+.exam-page .notes-card-ref {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--exam-ink);
+}
+
+.exam-page .notes-card-ref span {
+  color: var(--exam-ink);
+}
+
+.exam-page .notes-card-body {
+  min-height: 110px;
+  font-family: inherit;
+  font-size: 15px;
+  border-color: var(--exam-scroll);
+  border-radius: 4px;
+}
+
+.exam-page .notes-card-delete {
+  padding: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--exam-ink);
+}
+
+.exam-hide-note-marks .note-mark {
+  background: none;
+  border-bottom: none;
+}
+
+.exam-hide-note-marks .reading-highlight-mark.note-mark {
+  background: var(--highlighter-yellow);
+}
+
+/* --- the shared question controls, made to look like the exam --- */
+.exam-page .question-list {
+  font-family: inherit;
+}
+
+.exam-page .question-group-block {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 40px;
+}
+
+.exam-page .question-group-header {
+  margin-bottom: 20px;
+}
+
+.exam-page .question-group-range {
+  display: none;
+}
+
+.exam-page .question-group-exam-range {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.exam-page .question-group-instructions {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--exam-ink);
+}
+
+.exam-page .question-item {
+  padding: 0;
+  margin-bottom: 20px;
+  border: none;
+  scroll-margin: 40px;
+}
+
+.exam-page .question-item-text {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--exam-ink);
+}
+
+.exam-page .question-item-number {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--exam-ink);
+}
+
+.exam-page .question-item-number-word {
+  display: none;
+}
+
+.exam-page .question-item-options {
+  gap: 18px;
+}
+
+.exam-page .question-item-option {
+  gap: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--exam-ink);
+}
+
+.exam-page .question-item-option input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--exam-ink);
+}
+
+.exam-page .question-item-input {
+  max-width: 260px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--exam-box);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* Blanks: a box with its question number inside until it's answered. */
+.exam-page .gap-number {
+  display: none;
+}
+
+.exam-page .gap-field {
+  margin: 2px 4px;
+}
+
+.exam-page .gap-input {
+  width: 140px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--exam-box);
+  border-radius: 3px;
+  background: var(--surface-0);
+  text-align: center;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.exam-page .gap-input::placeholder {
+  color: var(--exam-ink);
+  font-weight: 700;
+}
+
+.exam-page .gap-input:focus {
+  border-color: var(--exam-focus);
+  box-shadow: 0 0 0 1px var(--exam-focus);
+}
+
+.exam-page .gap-input:focus::placeholder {
+  color: transparent;
+}
+
+/* The shared controls set the app's UI face and ink; the exam uses its
+   own throughout. */
+.exam-page .question-list :where(div, span, p, h4, h5, li, td, th, label, strong) {
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--exam-ink);
+}
+
+/* Notes, forms and tables keep the paper's single ruled box. */
+.exam-page .structured-note,
+.exam-page .structured-form,
+.exam-page .structured-text {
+  padding: 20px 22px;
+  background: none;
+  border: 1px solid var(--exam-box);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.exam-page .structured-title {
+  text-align: center;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.exam-page .structured-subheading {
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.exam-page .structured-table,
+.exam-page .structured-table th,
+.exam-page .structured-table td {
+  border-color: var(--exam-box);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.exam-page .structured-table th {
+  background: none;
+}
+
+@media (max-width: 900px) {
+  .exam-split {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .exam-divider,
+  .exam-bookmark {
+    display: none;
+  }
+
+  .exam-pane {
+    overflow: visible;
+    padding-bottom: 24px;
+  }
+
+  .exam-brand-sub {
+    display: none;
+  }
+}

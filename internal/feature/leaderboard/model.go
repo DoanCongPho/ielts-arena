@@ -1,7 +1,10 @@
-// Package leaderboard ranks learners by lifetime XP or by how many tests
-// they've finished, with a per-skill breakdown. It owns no table: it reads
-// users (XP, name, worn shop items) and graded submissions.
+// Package leaderboard ranks learners by XP or by how many tests they've
+// finished, with a per-skill breakdown, over all time or over the current
+// week. It owns no table: it reads users (XP, name, worn shop items), XP
+// grants and graded submissions.
 package leaderboard
+
+import "time"
 
 // Stats is one learner's standing, before ranking.
 type Stats struct {
@@ -10,11 +13,14 @@ type Stats struct {
 	ImageURL       string
 	EquippedAvatar *string
 	EquippedFrame  *string
-	XP             int
-	Reading        int
-	Listening      int
-	Writing        int
-	Speaking       int
+	// XP is what the board ranks: lifetime XP, or the XP earned in the
+	// period. LifetimeXP always decides the level shown.
+	XP         int
+	LifetimeXP int
+	Reading    int
+	Listening  int
+	Writing    int
+	Speaking   int
 }
 
 // Attempts is every finished test, all skills together.
@@ -28,6 +34,14 @@ type Sort string
 const (
 	SortXP       Sort = "xp"
 	SortAttempts Sort = "attempts"
+)
+
+// Period is the stretch of time the board counts.
+type Period string
+
+const (
+	PeriodAll  Period = "all"
+	PeriodWeek Period = "week"
 )
 
 // Entry is a ranked row as the API serves it.
@@ -53,8 +67,13 @@ type Skills struct {
 }
 
 type Board struct {
-	Sort    Sort    `json:"sort"`
-	Entries []Entry `json:"entries"`
+	Sort   Sort   `json:"sort"`
+	Period Period `json:"period"`
+	// WeekStart and WeekEnd bound the weekly board (Monday 00:00 to the
+	// next Monday, Vietnam time); empty on the all-time board.
+	WeekStart *time.Time `json:"week_start,omitempty"`
+	WeekEnd   *time.Time `json:"week_end,omitempty"`
+	Entries   []Entry    `json:"entries"`
 	// Me is the caller's own row, set when they're ranked but outside the
 	// entries shown, so the page can still say where they stand.
 	Me *Entry `json:"me"`

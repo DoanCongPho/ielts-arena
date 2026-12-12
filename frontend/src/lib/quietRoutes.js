@@ -4,6 +4,7 @@
 export function isQuietRoute(pathname) {
   return (
     /^\/practice\/(reading|listening|writing|speaking)\/\d+\/?$/.test(pathname) ||
+    /^\/exam\/(reading|listening)\/\d+\/?$/.test(pathname) ||
     /^\/submissions\/\d+\/?$/.test(pathname)
   );
 }

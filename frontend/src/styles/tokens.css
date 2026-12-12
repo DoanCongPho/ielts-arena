@@ -31,6 +31,24 @@
   --gold-600: #b8862e;
   --gold-100: #f7edd9;
   --highlighter-yellow: #fff176; /* text-marker yellow for passage highlights */
+  --note-fill: var(--listening-fill); /* text a learner's note is pinned to */
+  --note-line: var(--listening-600);
+
+  /* The exam view (ExamPage): the neutral greys of the computer-delivered
+     test screen. */
+  --exam-ink: #1f1f1f;
+  --exam-muted: #555555;
+  --exam-line: #d4d4d4;
+  --exam-box: #4a4a4a;
+  --exam-panel: #f1f2ec;
+  --exam-panel-line: #dcdcd2;
+  --exam-scroll: #8c8c8c;
+  --exam-scroll-track: #e4e4e4;
+  --exam-bar: #d9d9d9;
+  --exam-focus: #2f6fd6;
+  --exam-key: #4d4d4d;
+  --exam-foot: #f7f7f7;
+  --exam-submit: #ececec;
 
   /* §1.4 Semantic */
   --success-600: #2f8f5b;

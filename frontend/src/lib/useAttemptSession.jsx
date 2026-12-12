@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import ConfirmDialog from '../components/ui/ConfirmDialog/ConfirmDialog';
 
 // Reading attempts get a fixed time allowance, as does a writing task of
@@ -57,6 +57,16 @@ export function useCountdown(totalSeconds, running, onExpire) {
 // useElapsed counts seconds up from the first time `running` is true and
 // freezes when it turns false — the untimed counterpart of useCountdown,
 // measured against the wall clock for the same reason.
+// UNTIMED_QUERY is added to an attempt's URL (ModeChooser's "Không tính
+// giờ") to take a test without the clock: no countdown and no submitting
+// when time runs out; the page shows the time spent instead.
+export const UNTIMED_QUERY = 'timer=off';
+
+export function useUntimed() {
+  const [params] = useSearchParams();
+  return params.get('timer') === 'off';
+}
+
 export function useElapsed(running) {
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef(null);

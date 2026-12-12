@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getScore, getTest, submitAnswer, waitForGrading } from '../lib/api';
 import { answeredDetail, cleanAnswers } from '../lib/answerUtils';
 import { safeParse } from '../lib/safeParse';
-import { ATTEMPT_SECONDS, useCountdown, useLeaveGuard } from '../lib/useAttemptSession';
+import { ATTEMPT_SECONDS, useCountdown, useElapsed, useLeaveGuard, useUntimed } from '../lib/useAttemptSession';
 import { useTextHighlights } from '../lib/useTextHighlights';
 import { useEvidenceReview } from '../lib/useEvidenceReview';
 import { SKILL_CONFIG } from '../lib/skillConfig';
@@ -13,6 +13,8 @@ import AutoGradeResult from '../components/AutoGradeResult/AutoGradeResult';
 import QuestionNavBar from '../components/QuestionNavBar/QuestionNavBar';
 import HighlightableText from '../components/HighlightableText/HighlightableText';
 import HighlightToolbar from '../components/HighlightToolbar/HighlightToolbar';
+import NotesPanel, { NotesToggle } from '../components/NotesPanel/NotesPanel';
+import { NotesContext, useNotes } from '../lib/useNotes';
 import VocabPanel from '../components/VocabPanel/VocabPanel';
 import { testSource } from '../lib/vocab';
 import Button from '../components/ui/Button/Button';
@@ -38,6 +40,9 @@ export default function ReadingAttemptPage() {
   // In the review, highlights are kept for the test and become the
   // learner's vocabulary list (VocabPanel).
   const highlight = useTextHighlights(activeIndex, { storageKey: score ? `vocab:${testId}` : null });
+  // Notes pinned to selected text, in the side panel (as in the real
+  // computer-delivered test).
+  const notes = useNotes(activeIndex);
 
   // Set after clicking a QuestionNavBar pill for a question in a different
   // passage — the target element doesn't exist until the passage switch
@@ -55,7 +60,9 @@ export default function ReadingAttemptPage() {
   const passages = content?.passages || [];
 
   const inProgress = !!test && !score && !gradeFailed;
-  const remaining = useCountdown(ATTEMPT_SECONDS, inProgress, handleTimeUp);
+  const untimed = useUntimed();
+  const remaining = useCountdown(ATTEMPT_SECONDS, inProgress && !untimed, handleTimeUp);
+  const elapsed = useElapsed(inProgress && untimed);
   const { requestLeave, leaveDialog } = useLeaveGuard(inProgress, {
     backTo: '/practice/reading',
     detail: answeredDetail(passages, answers),
@@ -120,13 +127,22 @@ export default function ReadingAttemptPage() {
   const scoreResults = score ? safeParse(score.details)?.results : undefined;
 
   return (
-    <div className="attempt-page reading-attempt-page attempt-page-focus">
+    <div className={`attempt-page reading-attempt-page attempt-page-focus ${notes.open ? 'with-notes-panel' : ''}`}>
       <header className="attempt-header">
         <button type="button" className="attempt-back" onClick={requestLeave} aria-label="Về danh sách đề" title="Về danh sách đề">
           ←
         </button>
-        <span className={`attempt-timer ${inProgress && remaining <= 5 * 60 ? 'attempt-timer-low' : ''}`}>{formatTime(remaining)}</span>
+        {untimed ? (
+          <span className="attempt-timer attempt-timer-untimed" title="Không tính giờ · thời gian đã làm">
+            ⏱ {formatTime(elapsed)}
+          </span>
+        ) : (
+          <span className={`attempt-timer ${inProgress && remaining <= 5 * 60 ? 'attempt-timer-low' : ''}`}>{formatTime(remaining)}</span>
+        )}
+        <NotesToggle count={notes.notes.length} open={notes.open} onClick={notes.toggle} />
       </header>
+
+      <NotesContext.Provider value={notes.context}>
 
       <div className="attempt-body reading-attempt-body" {...highlight.areaProps}>
         <div className="attempt-prompt-panel reading-scroll-panel">
@@ -145,7 +161,7 @@ export default function ReadingAttemptPage() {
               ))}
             </nav>
           )}
-          <p className="reading-highlight-hint">Bôi đen văn bản để tô đậm (đề hoặc câu hỏi) — bấm vào phần đã tô để bỏ.</p>
+          <p className="reading-highlight-hint">Bôi đen văn bản (đề, câu hỏi hoặc đáp án) để tô đậm hay ghi chú — bấm vào phần đã tô để bỏ.</p>
           <div className="attempt-passage-text">
             {activePassage?.title && <h3 className="reading-passage-title">{activePassage.title}</h3>}
             {(activePassage?.paragraphs || []).map((p, pi) => {
@@ -214,12 +230,28 @@ export default function ReadingAttemptPage() {
         />
       )}
 
+      </NotesContext.Provider>
+
       <HighlightToolbar
         selection={highlight.selection}
         onApply={highlight.apply}
+        onNote={() => notes.add(highlight.take())}
         toolbarRef={highlight.toolbarRef}
-        label={score ? '🖍 Tô đậm · lưu từ' : undefined}
+        label={score ? 'Tô đậm · lưu từ' : undefined}
       />
+
+      {notes.open && (
+        <NotesPanel
+          notes={notes.notes}
+          labelFor={(i) => passages[i]?.title || `Passage ${i + 1}`}
+          onChange={notes.update}
+          onDelete={notes.remove}
+          onClose={() => notes.setOpen(false)}
+          onGo={(n) => setActiveIndex(n.scope)}
+          focusId={notes.focusId}
+          onFocused={notes.clearFocus}
+        />
+      )}
 
       {leaveDialog}
     </div>

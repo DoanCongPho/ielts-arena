@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { getScore, getTest, submitAnswer, waitForGrading } from '../lib/api';
 import { answeredDetail, flattenQuestions, cleanAnswers } from '../lib/answerUtils';
 import { safeParse } from '../lib/safeParse';
-import { LISTENING_CHECK_SECONDS, useCountdown, useLeaveGuard } from '../lib/useAttemptSession';
+import { LISTENING_CHECK_SECONDS, useCountdown, useElapsed, useLeaveGuard, useUntimed } from '../lib/useAttemptSession';
 import { SKILL_CONFIG } from '../lib/skillConfig';
 import { useEvidenceReview } from '../lib/useEvidenceReview';
 import { useSectionAudio } from '../lib/useSectionAudio';
@@ -13,6 +13,8 @@ import { ReviewContext } from '../components/AnswerExplanation/ReviewContext';
 import ListeningTranscript from '../components/ListeningTranscript/ListeningTranscript';
 import ListeningExamPlayer from '../components/ListeningExamPlayer/ListeningExamPlayer';
 import HighlightToolbar from '../components/HighlightToolbar/HighlightToolbar';
+import NotesPanel, { NotesToggle } from '../components/NotesPanel/NotesPanel';
+import { NotesContext, useNotes } from '../lib/useNotes';
 import VocabPanel from '../components/VocabPanel/VocabPanel';
 import { testSource } from '../lib/vocab';
 import { totalSeconds } from '../lib/listeningAudio';
@@ -55,7 +57,13 @@ export default function ListeningAttemptPage() {
   const sections = content?.sections || [];
 
   const inProgress = !!test && !score && !gradeFailed;
-  const remaining = useCountdown(totalSeconds(content) + LISTENING_CHECK_SECONDS, inProgress && started, handleTimeUp);
+  const untimed = useUntimed();
+  const remaining = useCountdown(
+    totalSeconds(content) + LISTENING_CHECK_SECONDS,
+    inProgress && started && !untimed,
+    handleTimeUp,
+  );
+  const elapsed = useElapsed(inProgress && started && untimed);
   const { requestLeave, leaveDialog } = useLeaveGuard(inProgress, {
     backTo: '/practice/listening',
     detail: answeredDetail(sections, answers),
@@ -67,6 +75,9 @@ export default function ListeningAttemptPage() {
   // In the review, highlights are kept for the test and become the
   // learner's vocabulary list (VocabPanel).
   const highlight = useTextHighlights(activeIndex, { storageKey: score ? `vocab:${testId}` : null });
+  // Notes pinned to selected text, in the side panel (as in the real
+  // computer-delivered test).
+  const notes = useNotes(activeIndex);
 
   useEffect(() => {
     if (pendingScrollOrder == null) return;
@@ -167,13 +178,22 @@ export default function ListeningAttemptPage() {
   );
 
   return (
-    <div className={`attempt-page attempt-page-focus ${panes ? 'reading-attempt-page' : ''} ${inProgress ? 'listening-exam-page' : ''}`}>
+    <div className={`attempt-page attempt-page-focus ${panes ? 'reading-attempt-page' : ''} ${inProgress ? 'listening-exam-page' : ''} ${notes.open ? 'with-notes-panel' : ''}`}>
       <header className="attempt-header">
         <button type="button" className="attempt-back" onClick={requestLeave} aria-label="Về danh sách đề" title="Về danh sách đề">
           ←
         </button>
-        <span className={`attempt-timer ${inProgress && remaining <= 5 * 60 ? 'attempt-timer-low' : ''}`}>{formatTime(remaining)}</span>
+        {untimed ? (
+          <span className="attempt-timer attempt-timer-untimed" title="Không tính giờ · thời gian đã làm">
+            ⏱ {formatTime(elapsed)}
+          </span>
+        ) : (
+          <span className={`attempt-timer ${inProgress && remaining <= 5 * 60 ? 'attempt-timer-low' : ''}`}>{formatTime(remaining)}</span>
+        )}
+        <NotesToggle count={notes.notes.length} open={notes.open} onClick={notes.toggle} />
       </header>
+
+      <NotesContext.Provider value={notes.context}>
 
       {/* Taking the test: one full-width question column (tables and notes
           need the room), with the player docked at the bottom. Review:
@@ -183,7 +203,7 @@ export default function ListeningAttemptPage() {
           {inProgress ? (
             <>
               {heading}
-              <p className="reading-highlight-hint listening-exam-hint">Bôi đen câu hỏi để tô đậm — bấm vào phần đã tô để bỏ.</p>
+              <p className="reading-highlight-hint listening-exam-hint">Bôi đen câu hỏi hoặc đáp án để tô đậm hay ghi chú — bấm vào phần đã tô để bỏ.</p>
             </>
           ) : (
             <>
@@ -265,12 +285,28 @@ export default function ListeningAttemptPage() {
         )}
       </div>
 
+      </NotesContext.Provider>
+
       <HighlightToolbar
         selection={highlight.selection}
         onApply={highlight.apply}
+        onNote={() => notes.add(highlight.take())}
         toolbarRef={highlight.toolbarRef}
-        label={score ? '🖍 Tô đậm · lưu từ' : undefined}
+        label={score ? 'Tô đậm · lưu từ' : undefined}
       />
+
+      {notes.open && (
+        <NotesPanel
+          notes={notes.notes}
+          labelFor={(i) => sections[i]?.title || `Part ${i + 1}`}
+          onChange={notes.update}
+          onDelete={notes.remove}
+          onClose={() => notes.setOpen(false)}
+          onGo={(n) => handleSelectSection(n.scope, sections[n.scope]?.section_start_time)}
+          focusId={notes.focusId}
+          onFocused={notes.clearFocus}
+        />
+      )}
 
       {leaveDialog}
     </div>

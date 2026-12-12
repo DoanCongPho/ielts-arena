@@ -46,6 +46,9 @@ function GapControl({ question, answers, onChange, disabled, results, wordBank, 
           value={value}
           disabled={disabled}
           aria-label={`Câu ${order}`}
+          // Hidden here (the badge shows the number); the exam view shows
+          // it inside the box instead, as on the exam screen.
+          placeholder={String(order)}
           onChange={(e) => onChange?.(order, e.target.value)}
         />
       )}

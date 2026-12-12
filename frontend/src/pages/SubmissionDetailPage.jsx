@@ -320,7 +320,7 @@ function MultiUnitReview({ skill, test, content, payload, score, notGradedMessag
         selection={highlight.selection}
         onApply={highlight.apply}
         toolbarRef={highlight.toolbarRef}
-        label="🖍 Tô đậm · lưu từ"
+        label="Tô đậm · lưu từ"
       />
     </div>
   );
