@@ -50,16 +50,22 @@ type Service interface {
 	// refused is deleted from the store.
 	Confirm(ctx context.Context, userID uint64, key, filename, title string) (*TrackView, error)
 	Delete(ctx context.Context, userID, id uint64) error
+
+	// The shared list (shared.go); the handler lets only admins at these.
+	RequestSharedUpload(ctx context.Context, filename string, size int) (*UploadSlot, error)
+	ConfirmShared(ctx context.Context, adminID uint64, key, filename, title, license string) (*TrackView, error)
+	DeleteShared(ctx context.Context, id uint64) error
 }
 
 type service struct {
-	repo  Repository
-	store storage.ObjectStore
-	now   func() time.Time
+	repo   Repository
+	shared SharedRepository
+	store  storage.ObjectStore
+	now    func() time.Time
 }
 
-func NewService(repo Repository, store storage.ObjectStore) Service {
-	return &service{repo: repo, store: store, now: time.Now}
+func NewService(repo Repository, shared SharedRepository, store storage.ObjectStore) Service {
+	return &service{repo: repo, shared: shared, store: store, now: time.Now}
 }
 
 func (s *service) view(t Track) (TrackView, error) {
@@ -83,6 +89,9 @@ func (s *service) Library(ctx context.Context, userID uint64) (*Library, error) 
 		}
 		lib.Tracks = append(lib.Tracks, v)
 	}
+	if lib.Shared, err = s.sharedViews(ctx); err != nil {
+		return nil, err
+	}
 	return lib, nil
 }
 
@@ -97,17 +106,27 @@ func (s *service) checkRoom(ctx context.Context, userID uint64) error {
 	return nil
 }
 
-func (s *service) RequestUpload(ctx context.Context, userID uint64, filename string, size int) (*UploadSlot, error) {
-	ext := strings.ToLower(filepath.Ext(filename))
+// checkFile vets a file by its name and declared size, before any bytes
+// are sent: its content type and extension, or why it's refused.
+func checkFile(filename string, size int) (contentType, ext string, err error) {
+	ext = strings.ToLower(filepath.Ext(filename))
 	contentType, ok := audioTypes[ext]
 	if !ok {
-		return nil, ErrNotAudio
+		return "", "", ErrNotAudio
 	}
 	if size <= 0 {
-		return nil, ErrEmptyUpload
+		return "", "", ErrEmptyUpload
 	}
 	if size > MaxTrackBytes {
-		return nil, ErrTooLarge
+		return "", "", ErrTooLarge
+	}
+	return contentType, ext, nil
+}
+
+func (s *service) RequestUpload(ctx context.Context, userID uint64, filename string, size int) (*UploadSlot, error) {
+	contentType, ext, err := checkFile(filename, size)
+	if err != nil {
+		return nil, err
 	}
 	if err := s.checkRoom(ctx, userID); err != nil {
 		return nil, err
@@ -120,26 +139,28 @@ func (s *service) RequestUpload(ctx context.Context, userID uint64, filename str
 	return &UploadSlot{Key: key, UploadURL: link, ContentType: contentType}, nil
 }
 
-func (s *service) Confirm(ctx context.Context, userID uint64, key, filename, title string) (*TrackView, error) {
-	// Only keys handed out to this learner, so nobody can claim (or make
-	// us delete) someone else's object.
-	if !strings.HasPrefix(key, userPrefix(userID)) || strings.Contains(key[len(userPrefix(userID)):], "/") {
-		return nil, ErrNotFound
+// checkUploaded reads back an object PUT to a slot under prefix and checks
+// it really is audio within the limits; an object that isn't is deleted.
+// refuse deletes the object and returns its reason, for a later check
+// that fails. Only keys directly under prefix are accepted, so nobody can
+// claim (or make us delete) an object that isn't theirs.
+func (s *service) checkUploaded(ctx context.Context, prefix, key string) (contentType string, size int, refuse func(error) (*TrackView, error), err error) {
+	if !strings.HasPrefix(key, prefix) || strings.Contains(key[len(prefix):], "/") {
+		return "", 0, nil, ErrNotFound
 	}
-	ext := strings.ToLower(filepath.Ext(key))
-	contentType, ok := audioTypes[ext]
+	contentType, ok := audioTypes[strings.ToLower(filepath.Ext(key))]
 	if !ok {
-		return nil, ErrNotFound
+		return "", 0, nil, ErrNotFound
 	}
 
 	body, err := s.store.Get(ctx, key)
 	if errors.Is(err, storage.ErrNotFound) {
-		return nil, ErrNotFound
+		return "", 0, nil, ErrNotFound
 	}
 	if err != nil {
-		return nil, fmt.Errorf("read upload: %w", err)
+		return "", 0, nil, fmt.Errorf("read upload: %w", err)
 	}
-	refuse := func(reason error) (*TrackView, error) {
+	refuse = func(reason error) (*TrackView, error) {
 		if derr := s.store.Delete(ctx, key); derr != nil {
 			log.Printf("music: delete refused upload %s: %v", key, derr)
 		}
@@ -147,11 +168,22 @@ func (s *service) Confirm(ctx context.Context, userID uint64, key, filename, tit
 	}
 	switch {
 	case len(body) == 0:
-		return refuse(ErrEmptyUpload)
+		_, err = refuse(ErrEmptyUpload)
 	case len(body) > MaxTrackBytes:
-		return refuse(ErrTooLarge)
+		_, err = refuse(ErrTooLarge)
 	case !looksLikeAudio(body):
-		return refuse(ErrNotAudio)
+		_, err = refuse(ErrNotAudio)
+	}
+	if err != nil {
+		return "", 0, nil, err
+	}
+	return contentType, len(body), refuse, nil
+}
+
+func (s *service) Confirm(ctx context.Context, userID uint64, key, filename, title string) (*TrackView, error) {
+	contentType, size, refuse, err := s.checkUploaded(ctx, userPrefix(userID), key)
+	if err != nil {
+		return nil, err
 	}
 	if err := s.checkRoom(ctx, userID); err != nil {
 		return refuse(err)
@@ -162,7 +194,7 @@ func (s *service) Confirm(ctx context.Context, userID uint64, key, filename, tit
 		Title:       cleanTitle(title, filename),
 		ObjectKey:   key,
 		ContentType: contentType,
-		SizeBytes:   len(body),
+		SizeBytes:   size,
 		CreatedAt:   s.now(),
 	}
 	if err := s.repo.Create(ctx, t); err != nil {

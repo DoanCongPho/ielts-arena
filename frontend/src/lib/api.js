@@ -238,8 +238,9 @@ export function getProfile() {
 
 // --- My music (uploads for the music player) ---
 
-// getMusic returns the caller's own tracks:
-// {tracks: [{id, title, url, size_bytes, created_at}], max_bytes, max_count}.
+// getMusic returns the caller's own tracks and the shared ones everyone
+// hears: {tracks: [{id, title, url, size_bytes, created_at}], shared:
+// [{id, title, license, url, ...}], max_bytes, max_count}.
 export function getMusic() {
   return request('/api/music');
 }
@@ -248,11 +249,18 @@ export function deleteMusic(id) {
   return request(`/api/music/${id}`, { method: 'DELETE' });
 }
 
+// deleteSharedMusic removes a shared track (admins only).
+export function deleteSharedMusic(id) {
+  return request(`/api/music/shared/${id}`, { method: 'DELETE' });
+}
+
 // uploadMusic sends one audio file: it asks the API for a slot, PUTs the
 // bytes straight to it (the bucket, not through the API), then confirms.
 // onProgress gets 0..1 while the bytes go up. Resolves to the new track.
-export async function uploadMusic(file, { title = '', onProgress } = {}) {
-  const slot = await request('/api/music/uploads', {
+// With `shared` it adds a track every learner hears instead (admins only).
+export async function uploadMusic(file, { title = '', shared = false, onProgress } = {}) {
+  const base = shared ? '/api/music/shared' : '/api/music';
+  const slot = await request(`${base}/uploads`, {
     method: 'POST',
     body: JSON.stringify({ filename: file.name, size: file.size }),
   });
@@ -265,7 +273,7 @@ export async function uploadMusic(file, { title = '', onProgress } = {}) {
     xhr.onerror = () => reject(new Error('Mất kết nối khi tải file lên.'));
     xhr.send(file);
   });
-  return request('/api/music', {
+  return request(base, {
     method: 'POST',
     body: JSON.stringify({ key: slot.key, filename: file.name, title }),
   });
