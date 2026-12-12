@@ -8,12 +8,13 @@ import './MusicPlayer.css';
 
 const signedIn = () => !!localStorage.getItem('access_token');
 const ACCEPT = '.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.webm,.flac,audio/*';
+// The server's cap on shared tracks (music.MaxSharedTracks).
+const MAX_SHARED = 100;
 const mb = (bytes) => `${(bytes / (1 << 20)).toFixed(1)} MB`;
 
 // MusicPlayer is the corner remote for the music box (lib/carolPlayer.js):
 // on/off, previous/next and volume, plus a panel listing the shared tracks
-// everyone hears (with their source and licence; admins upload and remove
-// them there) and "Nhạc của tôi", where a learner uploads their own songs
+// everyone hears (admins upload and remove them there) and "Nhạc của tôi", where a learner uploads their own songs
 // (kept private to them) to play after those.
 // It hides, and the music pauses, on pages that must stay quiet.
 export default function MusicPlayer() {
@@ -123,14 +124,13 @@ function MyMusicPanel({ player, onClose }) {
   const [progress, setProgress] = useState(null); // { name, done, total, fraction }
   const [error, setError] = useState('');
   const [limits, setLimits] = useState({ max_bytes: 15 << 20, max_count: 20 });
-  const [license, setLicense] = useState('');
   const admin = isAdmin();
 
   const indexed = player.list.map((t, i) => ({ ...t, index: i }));
   const mine = indexed.filter((t) => t.kind === 'user');
   const shared = indexed.filter((t) => t.kind === 'shared');
 
-  // opts.license set: the files go to the shared list (admins only).
+  // opts.shared: the files go to the shared list (admins only).
   async function handleFiles(files, opts = {}) {
     const list = Array.from(files || []);
     if (!list.length) return;
@@ -232,40 +232,27 @@ function MyMusicPanel({ player, onClose }) {
       {(shared.length > 0 || admin) && (
         <section className="music-panel-section">
           <p className="music-panel-note">
-            Mọi người đều nghe. {shared.length ? 'Nguồn và giấy phép ghi dưới mỗi bài.' : 'Chưa có bài nào — đang phát nhạc Noel có sẵn.'}
+            Mọi người đều nghe.{shared.length ? '' : ' Chưa có bài nào — đang phát nhạc Noel có sẵn.'}
           </p>
           {shared.length > 0 && trackList(shared, admin)}
           {admin && (
             <div className="music-panel-admin">
-              <label className="music-panel-field">
-                <span>Nguồn · giấy phép (bắt buộc)</span>
-                <input
-                  type="text"
-                  value={license}
-                  onChange={(e) => setLicense(e.target.value)}
-                  placeholder="VD: CC0 · pixabay.com/music/…"
-                  maxLength={300}
-                  disabled={busy}
-                />
-              </label>
               <input
                 ref={sharedFileRef}
                 type="file"
                 accept={ACCEPT}
                 multiple
                 hidden
-                onChange={(e) => handleFiles(e.target.files, { license: license.trim() })}
+                onChange={(e) => handleFiles(e.target.files, { shared: true })}
               />
               <button
                 type="button"
                 className="music-panel-upload music-panel-upload-shared"
                 onClick={() => sharedFileRef.current?.click()}
-                disabled={busy || !license.trim()}
-                title={license.trim() ? '' : 'Ghi nguồn và giấy phép trước'}
+                disabled={busy || shared.length >= MAX_SHARED}
               >
                 ＋ Tải nhạc chung lên
               </button>
-              <p className="music-panel-hint">Chỉ tải nhạc được phép phát công khai (CC0, CC-BY, royalty-free…).</p>
             </div>
           )}
           <strong className="music-panel-subhead">Nhạc của tôi</strong>

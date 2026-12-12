@@ -12,9 +12,9 @@ import (
 )
 
 // Shared tracks are the ones every learner hears: an admin uploads them
-// (the routes are behind RequireAdmin) and must say where each came from
-// and on what licence, because they're played to the public. They play in
-// place of the built-in carols once there is at least one.
+// (the routes are behind RequireAdmin). A licence note is optional; when
+// given it's shown beside the track. They play in place of the built-in
+// carols once there is at least one.
 
 const (
 	// MaxSharedTracks caps the shared list.
@@ -24,10 +24,7 @@ const (
 	sharedPrefix    = "music/shared/"
 )
 
-var (
-	ErrNoLicense     = errors.New("license required")
-	ErrTooManyShared = errors.New("too many shared tracks")
-)
+var ErrTooManyShared = errors.New("too many shared tracks")
 
 type SharedTrack struct {
 	ID          uint64
@@ -175,9 +172,6 @@ func (s *service) checkSharedRoom(ctx context.Context) error {
 
 func (s *service) ConfirmShared(ctx context.Context, adminID uint64, key, filename, title, license string) (*TrackView, error) {
 	license = cleanLicense(license)
-	if license == "" {
-		return nil, ErrNoLicense
-	}
 	contentType, size, refuse, err := s.checkUploaded(ctx, sharedPrefix, key)
 	if err != nil {
 		return nil, err

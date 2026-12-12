@@ -188,8 +188,6 @@ func writeMusicError(w http.ResponseWriter, code string, err error) {
 		httpx.WriteError(w, http.StatusUnsupportedMediaType, "music.not_audio", "Chỉ nhận file nhạc: mp3, m4a, aac, ogg, opus, wav, webm, flac.")
 	case errors.Is(err, ErrTooManyShared):
 		httpx.WriteError(w, http.StatusConflict, "music.too_many", "Nhạc chung đã đủ 100 bài — xoá bớt rồi tải thêm nhé.")
-	case errors.Is(err, ErrNoLicense):
-		httpx.WriteError(w, http.StatusBadRequest, "music.no_license", "Nhạc chung phải ghi nguồn và giấy phép (ví dụ: CC0 · pixabay.com/...).")
 	case errors.Is(err, ErrEmptyUpload):
 		httpx.WriteError(w, http.StatusBadRequest, "music.empty", "File trống.")
 	default:

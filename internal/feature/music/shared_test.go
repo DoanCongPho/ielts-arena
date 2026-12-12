@@ -96,11 +96,15 @@ func TestSharedTrackIsInEveryLearnersLibrary(t *testing.T) {
 	}
 }
 
-func TestSharedTrackNeedsALicence(t *testing.T) {
+func TestSharedTrackNeedsNoLicence(t *testing.T) {
 	store := newMemStore()
 	svc := NewService(&memRepo{}, &memShared{}, store)
-	if _, err := uploadShared(svc, store, "a.mp3", "   ", mp3); !errors.Is(err, ErrNoLicense) {
-		t.Fatalf("err = %v, want ErrNoLicense", err)
+	v, err := uploadShared(svc, store, "a.mp3", "   ", mp3)
+	if err != nil {
+		t.Fatalf("upload without a licence: %v", err)
+	}
+	if v.License != "" {
+		t.Errorf("license = %q, want empty", v.License)
 	}
 }
 

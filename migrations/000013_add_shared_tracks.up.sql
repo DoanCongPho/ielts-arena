@@ -1,7 +1,6 @@
--- Music every learner hears: tracks an admin uploads for the music player,
--- which may be played to the public only because their licence allows it
--- (CC0, CC-BY, royalty-free...). `license` records where each came from and
--- on what terms, and is shown beside the track. The audio lives in the
+-- Music every learner hears: tracks an admin uploads for the music player.
+-- `license` is an optional note on where a track came from and on what
+-- terms, shown beside it ('' when none was given). The audio lives in the
 -- media bucket under music/shared/; this row is what points at it.
 -- uploaded_by is kept without a foreign key: the track stays if the
 -- admin's account goes.

@@ -257,10 +257,9 @@ export function deleteSharedMusic(id) {
 // uploadMusic sends one audio file: it asks the API for a slot, PUTs the
 // bytes straight to it (the bucket, not through the API), then confirms.
 // onProgress gets 0..1 while the bytes go up. Resolves to the new track.
-// With `license` it adds a shared track every learner hears instead (admins
-// only); the licence note is required then.
-export async function uploadMusic(file, { title = '', license, onProgress } = {}) {
-  const base = license !== undefined ? '/api/music/shared' : '/api/music';
+// With `shared` it adds a track every learner hears instead (admins only).
+export async function uploadMusic(file, { title = '', shared = false, onProgress } = {}) {
+  const base = shared ? '/api/music/shared' : '/api/music';
   const slot = await request(`${base}/uploads`, {
     method: 'POST',
     body: JSON.stringify({ filename: file.name, size: file.size }),
@@ -276,7 +275,7 @@ export async function uploadMusic(file, { title = '', license, onProgress } = {}
   });
   return request(base, {
     method: 'POST',
-    body: JSON.stringify({ key: slot.key, filename: file.name, title, license }),
+    body: JSON.stringify({ key: slot.key, filename: file.name, title }),
   });
 }
 
