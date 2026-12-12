@@ -50,7 +50,14 @@ function playlist() {
   }));
   return [
     ...(shared.length ? shared : CAROLS.map((c, i) => ({ kind: 'carol', key: `carol:${c.id}`, title: c.title, carol: i }))),
-    ...state.userTracks.map((t) => ({ kind: 'user', key: `user:${t.id}`, title: t.title, url: t.url, id: t.id })),
+    ...state.userTracks.map((t) => ({
+      kind: 'user',
+      key: `user:${t.id}`,
+      title: t.title,
+      url: t.url,
+      id: t.id,
+      requestStatus: t.request_status || '',
+    })),
   ];
 }
 

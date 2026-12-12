@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { deleteMusic, deleteSharedMusic, reorderSharedMusic, uploadMusic } from '../../lib/api';
+import {
+  decideShareRequest,
+  deleteMusic,
+  deleteSharedMusic,
+  getShareRequests,
+  reorderSharedMusic,
+  requestShareMusic,
+  uploadMusic,
+} from '../../lib/api';
 import { isAdmin } from '../../lib/auth';
 import { useCarolPlayer } from '../../lib/carolPlayer';
 import { isQuietRoute } from '../../lib/quietRoutes';
@@ -14,7 +22,8 @@ const mb = (bytes) => `${(bytes / (1 << 20)).toFixed(1)} MB`;
 
 // MusicPlayer is the corner remote for the music box (lib/carolPlayer.js):
 // on/off, previous/next and volume, plus a panel listing the shared tracks
-// everyone hears (admins upload, remove and drag them into order there) and "Nhạc của tôi", where a learner uploads their own songs
+// everyone hears (admins upload, remove and drag them into order there,
+// and approve the tracks learners propose for it) and "Nhạc của tôi", where a learner uploads their own songs
 // (kept private to them) to play after those.
 // It hides, and the music pauses, on pages that must stay quiet.
 export default function MusicPlayer() {
@@ -126,6 +135,68 @@ function MyMusicPanel({ player, onClose }) {
   const [limits, setLimits] = useState({ max_bytes: 15 << 20, max_count: 20 });
   const admin = isAdmin();
 
+  // Admins: learners' proposals waiting (null until loaded).
+  const [requests, setRequests] = useState(null);
+  const preview = useRef(null);
+  const [previewing, setPreviewing] = useState(null); // the proposal playing
+
+  useEffect(() => {
+    if (!admin) return;
+    getShareRequests()
+      .then((list) => setRequests(list || []))
+      .catch(() => setRequests([]));
+  }, [admin]);
+
+  // Stops a proposal's preview when the panel closes.
+  useEffect(() => () => preview.current?.pause(), []);
+
+  // Plays (or stops) a proposal, pausing the music player meanwhile.
+  function togglePreview(req) {
+    const a = preview.current || (preview.current = new Audio());
+    if (a.dataset.id === String(req.id) && !a.paused) {
+      a.pause();
+      setPreviewing(null);
+      return;
+    }
+    if (player.playing) player.toggle();
+    a.src = req.url;
+    a.dataset.id = String(req.id);
+    a.onended = () => setPreviewing(null);
+    a.play().then(
+      () => setPreviewing(req.id),
+      () => setPreviewing(null),
+    );
+  }
+
+  async function decide(req, decision) {
+    setBusy(true);
+    setError('');
+    try {
+      preview.current?.pause();
+      setPreviewing(null);
+      await decideShareRequest(req.id, decision);
+      setRequests((list) => list.filter((r) => r.id !== req.id));
+      await player.refresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function propose(track) {
+    setBusy(true);
+    setError('');
+    try {
+      await requestShareMusic(track.id);
+      await player.refresh();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // While an admin drags a shared track: the keys in their new order.
   const [order, setOrder] = useState(null);
   const [dragKey, setDragKey] = useState(null);
@@ -231,7 +302,24 @@ function MyMusicPanel({ player, onClose }) {
     }
   }
 
-  function trackList(tracks, canDelete, reorderable = false) {
+  // The proposal control beside one of the learner's own tracks.
+  function shareState(t) {
+    if (t.requestStatus === 'pending') return <span className="music-panel-badge">Chờ duyệt</span>;
+    if (t.requestStatus === 'approved') return <span className="music-panel-badge is-approved">Đã vào nhạc chung</span>;
+    return (
+      <button
+        type="button"
+        className="music-panel-propose"
+        onClick={() => propose(t)}
+        disabled={busy}
+        title={t.requestStatus === 'rejected' ? 'Đã bị từ chối · đề xuất lại' : 'Đề xuất bài này cho nhạc chung (admin duyệt)'}
+      >
+        {t.requestStatus === 'rejected' ? 'Đề xuất lại' : 'Đề xuất'}
+      </button>
+    );
+  }
+
+  function trackList(tracks, canDelete, reorderable = false, extra = null) {
     return (
       <ol className="music-panel-list">
         {tracks.map((t) => (
@@ -284,6 +372,7 @@ function MyMusicPanel({ player, onClose }) {
                 </span>
               )}
             </span>
+            {extra?.(t)}
             {canDelete && (
               <button
                 type="button"
@@ -317,6 +406,52 @@ function MyMusicPanel({ player, onClose }) {
             Mọi người đều nghe.{shared.length ? '' : ' Chưa có bài nào — đang phát nhạc Noel có sẵn.'}
           </p>
           {shared.length > 0 && trackList(shared, admin, admin && shared.length > 1)}
+          {admin && requests?.length > 0 && (
+            <div className="music-panel-requests">
+              <strong className="music-panel-requests-head">Đề xuất từ người dùng ({requests.length})</strong>
+              <ol className="music-panel-list">
+                {requests.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className="music-panel-play"
+                      onClick={() => togglePreview(r)}
+                      title={previewing === r.id ? 'Dừng nghe thử' : `Nghe thử "${r.title}"`}
+                      disabled={busy}
+                    >
+                      {previewing === r.id ? '■' : '▶'}
+                    </button>
+                    <span className="music-panel-name">
+                      <span className="music-panel-title" title={r.title}>
+                        {r.title}
+                      </span>
+                      <span className="music-panel-license">bởi {r.user_name}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="music-panel-approve"
+                      onClick={() => decide(r, 'approve')}
+                      disabled={busy}
+                      aria-label={`Duyệt ${r.title}`}
+                      title="Duyệt: thêm vào nhạc chung"
+                    >
+                      ✓
+                    </button>
+                    <button
+                      type="button"
+                      className="music-panel-delete"
+                      onClick={() => decide(r, 'reject')}
+                      disabled={busy}
+                      aria-label={`Từ chối ${r.title}`}
+                      title="Từ chối"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           {admin && (
             <div className="music-panel-admin">
               <input
@@ -342,13 +477,13 @@ function MyMusicPanel({ player, onClose }) {
       )}
 
       <p className="music-panel-note">
-        Chỉ mình bạn nghe được. Phát sau {shared.length ? 'nhạc chung' : 'các bài Noel có sẵn'}. Tối đa {limits.max_count} bài, mỗi bài ≤{' '}
-        {mb(limits.max_bytes)}.
+        Chỉ mình bạn nghe được, trừ khi bạn bấm “Đề xuất” và admin duyệt cho vào nhạc chung. Tối đa {limits.max_count} bài,
+        mỗi bài ≤ {mb(limits.max_bytes)}.
       </p>
 
       {mine.length === 0 && !progress && <p className="music-panel-empty">Chưa có bài nào — tải bài đầu tiên lên nhé.</p>}
 
-      {mine.length > 0 && trackList(mine, true)}
+      {mine.length > 0 && trackList(mine, true, false, shareState)}
 
       {progress && (
         <div className="music-panel-progress" aria-live="polite">

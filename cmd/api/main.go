@@ -188,7 +188,7 @@ func main() {
 	// --music--
 	// A learner's own uploads for the music player, and the shared tracks
 	// an admin uploads for everyone, in the media store.
-	music.NewHandler(music.NewService(music.NewRepository(plat.DB), music.NewSharedRepository(plat.DB), media)).MountRoutes(api)
+	music.NewHandler(music.NewService(music.NewRepository(plat.DB), music.NewSharedRepository(plat.DB), music.NewRequestRepository(plat.DB), media)).MountRoutes(api)
 
 	// --leaderboard--
 	leaderboard.NewHandler(leaderboard.NewService(leaderboard.NewRepository(plat.DB))).MountRoutes(api)

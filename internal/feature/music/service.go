@@ -56,17 +56,25 @@ type Service interface {
 	ConfirmShared(ctx context.Context, adminID uint64, key, filename, title, license string) (*TrackView, error)
 	DeleteShared(ctx context.Context, id uint64) error
 	ReorderShared(ctx context.Context, ids []uint64) error
+
+	// Share requests (requests.go): a learner proposes a track of theirs,
+	// an admin approves or rejects it.
+	RequestShare(ctx context.Context, userID, trackID uint64) error
+	PendingRequests(ctx context.Context) ([]RequestView, error)
+	ApproveRequest(ctx context.Context, adminID, id uint64) (*TrackView, error)
+	RejectRequest(ctx context.Context, adminID, id uint64) error
 }
 
 type service struct {
-	repo   Repository
-	shared SharedRepository
-	store  storage.ObjectStore
-	now    func() time.Time
+	repo     Repository
+	shared   SharedRepository
+	requests RequestRepository
+	store    storage.ObjectStore
+	now      func() time.Time
 }
 
-func NewService(repo Repository, shared SharedRepository, store storage.ObjectStore) Service {
-	return &service{repo: repo, shared: shared, store: store, now: time.Now}
+func NewService(repo Repository, shared SharedRepository, requests RequestRepository, store storage.ObjectStore) Service {
+	return &service{repo: repo, shared: shared, requests: requests, store: store, now: time.Now}
 }
 
 func (s *service) view(t Track) (TrackView, error) {
@@ -82,12 +90,17 @@ func (s *service) Library(ctx context.Context, userID uint64) (*Library, error) 
 	if err != nil {
 		return nil, err
 	}
+	statuses, err := s.requests.LatestStatuses(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	lib := &Library{Tracks: make([]TrackView, 0, len(tracks)), MaxBytes: MaxTrackBytes, MaxCount: MaxTracks}
 	for _, t := range tracks {
 		v, err := s.view(t)
 		if err != nil {
 			return nil, err
 		}
+		v.RequestStatus = statuses[t.ID]
 		lib.Tracks = append(lib.Tracks, v)
 	}
 	if lib.Shared, err = s.sharedViews(ctx); err != nil {

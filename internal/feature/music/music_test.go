@@ -123,7 +123,7 @@ func upload(svc Service, store *memStore, userID uint64, filename, title string,
 
 func TestUploadStoresUnderTheUsersPrefixAndLists(t *testing.T) {
 	repo, store := &memRepo{}, newMemStore()
-	svc := NewService(repo, &memShared{}, store)
+	svc := NewService(repo, &memShared{}, newMemRequests(), store)
 
 	v, err := upload(svc, store, 7, "Last Christmas.mp3", "", mp3)
 	if err != nil {
@@ -146,7 +146,7 @@ func TestUploadStoresUnderTheUsersPrefixAndLists(t *testing.T) {
 }
 
 func TestRequestUploadChecksBeforeAnythingIsSent(t *testing.T) {
-	svc := NewService(&memRepo{}, &memShared{}, newMemStore())
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), newMemStore())
 	ctx := context.Background()
 	if _, err := svc.RequestUpload(ctx, 1, "song.exe", 100); !errors.Is(err, ErrNotAudio) {
 		t.Errorf("exe: err = %v, want ErrNotAudio", err)
@@ -161,7 +161,7 @@ func TestRequestUploadChecksBeforeAnythingIsSent(t *testing.T) {
 
 func TestConfirmRefusesAndDeletesWhatIsNotAudio(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	page := []byte("<!doctype html><html><body>hi</body></html>")
 	if _, err := upload(svc, store, 1, "page.mp3", "", page); !errors.Is(err, ErrNotAudio) {
 		t.Fatalf("err = %v, want ErrNotAudio", err)
@@ -173,7 +173,7 @@ func TestConfirmRefusesAndDeletesWhatIsNotAudio(t *testing.T) {
 
 func TestConfirmOnlyYourOwnKeys(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	ctx := context.Background()
 	slot, err := svc.RequestUpload(ctx, 1, "a.mp3", len(mp3))
 	if err != nil {
@@ -192,7 +192,7 @@ func TestConfirmOnlyYourOwnKeys(t *testing.T) {
 
 func TestUploadStopsAtTheTrackLimit(t *testing.T) {
 	store := newMemStore()
-	svc := NewService(&memRepo{}, &memShared{}, store)
+	svc := NewService(&memRepo{}, &memShared{}, newMemRequests(), store)
 	for i := 0; i < MaxTracks; i++ {
 		if _, err := upload(svc, store, 1, "a.mp3", "", mp3); err != nil {
 			t.Fatalf("upload %d: %v", i, err)
@@ -205,7 +205,7 @@ func TestUploadStopsAtTheTrackLimit(t *testing.T) {
 
 func TestFailedInsertLeavesNoObject(t *testing.T) {
 	repo, store := &memRepo{failOn: "create"}, newMemStore()
-	if _, err := upload(NewService(repo, &memShared{}, store), store, 1, "a.mp3", "", mp3); err == nil {
+	if _, err := upload(NewService(repo, &memShared{}, newMemRequests(), store), store, 1, "a.mp3", "", mp3); err == nil {
 		t.Fatal("expected the insert error")
 	}
 	if len(store.objects) != 0 {
@@ -215,7 +215,7 @@ func TestFailedInsertLeavesNoObject(t *testing.T) {
 
 func TestDeleteOnlyYourOwnTrack(t *testing.T) {
 	repo, store := &memRepo{}, newMemStore()
-	svc := NewService(repo, &memShared{}, store)
+	svc := NewService(repo, &memShared{}, newMemRequests(), store)
 	ctx := context.Background()
 	v, err := upload(svc, store, 1, "a.mp3", "Mine", mp3)
 	if err != nil {

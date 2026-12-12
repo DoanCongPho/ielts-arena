@@ -205,17 +205,27 @@ func (s *service) ConfirmShared(ctx context.Context, adminID uint64, key, filena
 	if err := s.checkSharedRoom(ctx); err != nil {
 		return refuse(err)
 	}
-	// A new track goes to the end of the list.
+	v, err := s.addShared(ctx, adminID, key, contentType, size, cleanTitle(title, filename), license)
+	if err != nil {
+		_, _ = refuse(nil)
+		return nil, err
+	}
+	return v, nil
+}
+
+// addShared records an object already under music/shared/ as a shared
+// track, at the end of the list.
+func (s *service) addShared(ctx context.Context, adminID uint64, key, contentType string, size int, title, license string) (*TrackView, error) {
 	existing, err := s.shared.ListShared(ctx)
 	if err != nil {
-		return refuse(err)
+		return nil, err
 	}
 	last := 0
 	for _, e := range existing {
 		last = max(last, e.Position)
 	}
 	t := &SharedTrack{
-		Title:       cleanTitle(title, filename),
+		Title:       title,
 		License:     license,
 		ObjectKey:   key,
 		ContentType: contentType,
@@ -225,7 +235,6 @@ func (s *service) ConfirmShared(ctx context.Context, adminID uint64, key, filena
 		CreatedAt:   s.now(),
 	}
 	if err := s.shared.CreateShared(ctx, t); err != nil {
-		_, _ = refuse(nil)
 		return nil, err
 	}
 	link, err := s.store.DownloadURL(t.ObjectKey, linkTTL)

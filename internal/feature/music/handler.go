@@ -25,6 +25,13 @@ import (
 //	POST   /api/music/shared          {key, filename, title, license}
 //	DELETE /api/music/shared/{id}
 //	PUT    /api/music/shared/order    {ids} every shared track, in its new order
+//	GET    /api/music/shared/requests            learners' proposals waiting
+//	POST   /api/music/shared/requests/{id}/approve
+//	POST   /api/music/shared/requests/{id}/reject
+//
+// and, for any learner, proposing one of their tracks for the shared list:
+//
+//	POST   /api/music/{id}/share-request
 //
 // Mounted on the /api subrouter, so RequireAuth already applies.
 type Handler struct {
@@ -45,6 +52,74 @@ func (h *Handler) MountRoutes(r *mux.Router) {
 	r.Handle("/music/shared", middleware.RequireAdmin(http.HandlerFunc(h.confirmShared))).Methods(http.MethodPost)
 	r.Handle("/music/shared/{id:[0-9]+}", middleware.RequireAdmin(http.HandlerFunc(h.removeShared))).Methods(http.MethodDelete)
 	r.Handle("/music/shared/order", middleware.RequireAdmin(http.HandlerFunc(h.reorderShared))).Methods(http.MethodPut)
+	r.Handle("/music/shared/requests", middleware.RequireAdmin(http.HandlerFunc(h.listRequests))).Methods(http.MethodGet)
+	r.Handle("/music/shared/requests/{id:[0-9]+}/approve", middleware.RequireAdmin(http.HandlerFunc(h.approveRequest))).Methods(http.MethodPost)
+	r.Handle("/music/shared/requests/{id:[0-9]+}/reject", middleware.RequireAdmin(http.HandlerFunc(h.rejectRequest))).Methods(http.MethodPost)
+	r.HandleFunc("/music/{id:[0-9]+}/share-request", h.requestShare).Methods(http.MethodPost)
+}
+
+func (h *Handler) requestShare(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.CurrentUserID(r)
+	if !ok {
+		httpx.WriteError(w, http.StatusUnauthorized, "auth.invalid_credentials", "missing authenticated user")
+		return
+	}
+	id, err := httpx.IDFromPath(r)
+	if err != nil {
+		httpx.WriteError(w, http.StatusBadRequest, "music.invalid_request", "invalid track id")
+		return
+	}
+	if err := h.svc.RequestShare(r.Context(), userID, id); err != nil {
+		writeMusicError(w, "music.request_share", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) listRequests(w http.ResponseWriter, r *http.Request) {
+	reqs, err := h.svc.PendingRequests(r.Context())
+	if err != nil {
+		writeMusicError(w, "music.list_requests", err)
+		return
+	}
+	httpx.WriteSuccess(w, reqs)
+}
+
+func (h *Handler) approveRequest(w http.ResponseWriter, r *http.Request) {
+	adminID, ok := auth.CurrentUserID(r)
+	if !ok {
+		httpx.WriteError(w, http.StatusUnauthorized, "auth.invalid_credentials", "missing authenticated user")
+		return
+	}
+	id, err := httpx.IDFromPath(r)
+	if err != nil {
+		httpx.WriteError(w, http.StatusBadRequest, "music.invalid_request", "invalid request id")
+		return
+	}
+	track, err := h.svc.ApproveRequest(r.Context(), adminID, id)
+	if err != nil {
+		writeMusicError(w, "music.approve_request", err)
+		return
+	}
+	httpx.WriteStatus(w, http.StatusCreated, track)
+}
+
+func (h *Handler) rejectRequest(w http.ResponseWriter, r *http.Request) {
+	adminID, ok := auth.CurrentUserID(r)
+	if !ok {
+		httpx.WriteError(w, http.StatusUnauthorized, "auth.invalid_credentials", "missing authenticated user")
+		return
+	}
+	id, err := httpx.IDFromPath(r)
+	if err != nil {
+		httpx.WriteError(w, http.StatusBadRequest, "music.invalid_request", "invalid request id")
+		return
+	}
+	if err := h.svc.RejectRequest(r.Context(), adminID, id); err != nil {
+		writeMusicError(w, "music.reject_request", err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) reorderShared(w http.ResponseWriter, r *http.Request) {
@@ -203,6 +278,8 @@ func writeMusicError(w http.ResponseWriter, code string, err error) {
 		httpx.WriteError(w, http.StatusConflict, "music.too_many", "Bạn đã có 20 bài — xoá bớt rồi tải thêm nhé.")
 	case errors.Is(err, ErrNotAudio):
 		httpx.WriteError(w, http.StatusUnsupportedMediaType, "music.not_audio", "Chỉ nhận file nhạc: mp3, m4a, aac, ogg, opus, wav, webm, flac.")
+	case errors.Is(err, ErrAlreadyRequested):
+		httpx.WriteError(w, http.StatusConflict, "music.already_requested", "Bài này đã được đề xuất rồi.")
 	case errors.Is(err, ErrBadOrder):
 		httpx.WriteError(w, http.StatusConflict, "music.bad_order", "Danh sách nhạc chung vừa thay đổi — tải lại rồi sắp xếp lại nhé.")
 	case errors.Is(err, ErrTooManyShared):
