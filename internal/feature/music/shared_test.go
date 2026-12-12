@@ -3,6 +3,8 @@ package music
 import (
 	"context"
 	"errors"
+	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -17,7 +19,22 @@ type memShared struct {
 func (m *memShared) ListShared(context.Context) ([]SharedTrack, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return append([]SharedTrack{}, m.tracks...), nil
+	out := append([]SharedTrack{}, m.tracks...)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Position < out[j].Position })
+	return out, nil
+}
+
+func (m *memShared) ReorderShared(_ context.Context, ids []uint64) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i, id := range ids {
+		for j := range m.tracks {
+			if m.tracks[j].ID == id {
+				m.tracks[j].Position = i + 1
+			}
+		}
+	}
+	return nil
 }
 
 func (m *memShared) CountShared(context.Context) (int, error) {
@@ -154,5 +171,62 @@ func TestDeleteSharedRemovesRowAndObject(t *testing.T) {
 	}
 	if err := svc.DeleteShared(context.Background(), v.ID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("second delete: err = %v, want ErrNotFound", err)
+	}
+}
+
+func sharedTitles(t *testing.T, svc Service) []string {
+	t.Helper()
+	lib, err := svc.Library(context.Background(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, v := range lib.Shared {
+		out = append(out, v.Title)
+	}
+	return out
+}
+
+func TestReorderSharedChangesThePlayOrder(t *testing.T) {
+	store := newMemStore()
+	svc := NewService(&memRepo{}, &memShared{}, store)
+	var ids []uint64
+	for _, name := range []string{"A.mp3", "B.mp3", "C.mp3"} {
+		v, err := uploadShared(svc, store, name, "", mp3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, v.ID)
+	}
+	if got := sharedTitles(t, svc); !slices.Equal(got, []string{"A", "B", "C"}) {
+		t.Fatalf("before = %v, want upload order", got)
+	}
+	if err := svc.ReorderShared(context.Background(), []uint64{ids[2], ids[0], ids[1]}); err != nil {
+		t.Fatalf("reorder: %v", err)
+	}
+	if got := sharedTitles(t, svc); !slices.Equal(got, []string{"C", "A", "B"}) {
+		t.Errorf("after = %v, want [C A B]", got)
+	}
+	// A new upload goes to the end, after the reordered list.
+	if _, err := uploadShared(svc, store, "D.mp3", "", mp3); err != nil {
+		t.Fatal(err)
+	}
+	if got := sharedTitles(t, svc); !slices.Equal(got, []string{"C", "A", "B", "D"}) {
+		t.Errorf("after upload = %v, want D last", got)
+	}
+}
+
+func TestReorderSharedNeedsEveryTrackOnce(t *testing.T) {
+	store := newMemStore()
+	svc := NewService(&memRepo{}, &memShared{}, store)
+	a, _ := uploadShared(svc, store, "A.mp3", "", mp3)
+	b, _ := uploadShared(svc, store, "B.mp3", "", mp3)
+	for _, ids := range [][]uint64{{a.ID}, {a.ID, a.ID}, {a.ID, 99}, {a.ID, b.ID, 99}} {
+		if err := svc.ReorderShared(context.Background(), ids); !errors.Is(err, ErrBadOrder) {
+			t.Errorf("ids %v: err = %v, want ErrBadOrder", ids, err)
+		}
+	}
+	if got := sharedTitles(t, svc); !slices.Equal(got, []string{"A", "B"}) {
+		t.Errorf("a refused order must change nothing, got %v", got)
 	}
 }

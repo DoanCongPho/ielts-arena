@@ -14,7 +14,8 @@ import (
 // Shared tracks are the ones every learner hears: an admin uploads them
 // (the routes are behind RequireAdmin). A licence note is optional; when
 // given it's shown beside the track. They play in place of the built-in
-// carols once there is at least one.
+// carols once there is at least one, in the order an admin sets
+// (ReorderShared).
 
 const (
 	// MaxSharedTracks caps the shared list.
@@ -24,7 +25,11 @@ const (
 	sharedPrefix    = "music/shared/"
 )
 
-var ErrTooManyShared = errors.New("too many shared tracks")
+var (
+	ErrTooManyShared = errors.New("too many shared tracks")
+	// ErrBadOrder: a new order that isn't exactly the current shared tracks.
+	ErrBadOrder = errors.New("order must list every shared track once")
+)
 
 type SharedTrack struct {
 	ID          uint64
@@ -34,7 +39,9 @@ type SharedTrack struct {
 	ContentType string
 	SizeBytes   int
 	UploadedBy  uint64
-	CreatedAt   time.Time
+	// Position orders the list, lowest first; ties keep upload order.
+	Position  int
+	CreatedAt time.Time
 }
 
 type SharedRepository interface {
@@ -43,6 +50,8 @@ type SharedRepository interface {
 	CreateShared(ctx context.Context, t *SharedTrack) error
 	GetShared(ctx context.Context, id uint64) (*SharedTrack, error)
 	DeleteShared(ctx context.Context, id uint64) error
+	// ReorderShared gives the tracks positions 1..n in the order of ids.
+	ReorderShared(ctx context.Context, ids []uint64) error
 }
 
 type sharedRepository struct {
@@ -53,18 +62,18 @@ func NewSharedRepository(db *sql.DB) SharedRepository {
 	return &sharedRepository{db: db}
 }
 
-const sharedColumns = "id, title, license, object_key, content_type, size_bytes, uploaded_by, created_at"
+const sharedColumns = "id, title, license, object_key, content_type, size_bytes, uploaded_by, position, created_at"
 
 func scanShared(row interface{ Scan(dest ...any) error }) (*SharedTrack, error) {
 	var t SharedTrack
-	if err := row.Scan(&t.ID, &t.Title, &t.License, &t.ObjectKey, &t.ContentType, &t.SizeBytes, &t.UploadedBy, &t.CreatedAt); err != nil {
+	if err := row.Scan(&t.ID, &t.Title, &t.License, &t.ObjectKey, &t.ContentType, &t.SizeBytes, &t.UploadedBy, &t.Position, &t.CreatedAt); err != nil {
 		return nil, err
 	}
 	return &t, nil
 }
 
 func (r *sharedRepository) ListShared(ctx context.Context) ([]SharedTrack, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT "+sharedColumns+" FROM shared_tracks ORDER BY created_at, id")
+	rows, err := r.db.QueryContext(ctx, "SELECT "+sharedColumns+" FROM shared_tracks ORDER BY position, created_at, id")
 	if err != nil {
 		return nil, fmt.Errorf("list shared tracks: %w", err)
 	}
@@ -90,8 +99,8 @@ func (r *sharedRepository) CountShared(ctx context.Context) (int, error) {
 
 func (r *sharedRepository) CreateShared(ctx context.Context, t *SharedTrack) error {
 	res, err := r.db.ExecContext(ctx,
-		"INSERT INTO shared_tracks (title, license, object_key, content_type, size_bytes, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-		t.Title, t.License, t.ObjectKey, t.ContentType, t.SizeBytes, t.UploadedBy, t.CreatedAt)
+		"INSERT INTO shared_tracks (title, license, object_key, content_type, size_bytes, uploaded_by, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+		t.Title, t.License, t.ObjectKey, t.ContentType, t.SizeBytes, t.UploadedBy, t.Position, t.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("create shared track: %w", err)
 	}
@@ -121,6 +130,23 @@ func (r *sharedRepository) DeleteShared(ctx context.Context, id uint64) error {
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
 		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *sharedRepository) ReorderShared(ctx context.Context, ids []uint64) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("reorder shared tracks: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	for i, id := range ids {
+		if _, err := tx.ExecContext(ctx, "UPDATE shared_tracks SET position = ? WHERE id = ?", i+1, id); err != nil {
+			return fmt.Errorf("reorder shared tracks: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("reorder shared tracks: %w", err)
 	}
 	return nil
 }
@@ -179,6 +205,15 @@ func (s *service) ConfirmShared(ctx context.Context, adminID uint64, key, filena
 	if err := s.checkSharedRoom(ctx); err != nil {
 		return refuse(err)
 	}
+	// A new track goes to the end of the list.
+	existing, err := s.shared.ListShared(ctx)
+	if err != nil {
+		return refuse(err)
+	}
+	last := 0
+	for _, e := range existing {
+		last = max(last, e.Position)
+	}
 	t := &SharedTrack{
 		Title:       cleanTitle(title, filename),
 		License:     license,
@@ -186,6 +221,7 @@ func (s *service) ConfirmShared(ctx context.Context, adminID uint64, key, filena
 		ContentType: contentType,
 		SizeBytes:   size,
 		UploadedBy:  adminID,
+		Position:    last + 1,
 		CreatedAt:   s.now(),
 	}
 	if err := s.shared.CreateShared(ctx, t); err != nil {
@@ -211,6 +247,29 @@ func (s *service) DeleteShared(ctx context.Context, id uint64) error {
 		log.Printf("music: delete object %s: %v", t.ObjectKey, err)
 	}
 	return nil
+}
+
+// ReorderShared puts the shared tracks in the order of ids, which must
+// name every shared track exactly once.
+func (s *service) ReorderShared(ctx context.Context, ids []uint64) error {
+	tracks, err := s.shared.ListShared(ctx)
+	if err != nil {
+		return err
+	}
+	if len(ids) != len(tracks) {
+		return ErrBadOrder
+	}
+	want := make(map[uint64]bool, len(tracks))
+	for _, t := range tracks {
+		want[t.ID] = true
+	}
+	for _, id := range ids {
+		if !want[id] {
+			return ErrBadOrder // unknown, or listed twice
+		}
+		delete(want, id)
+	}
+	return s.shared.ReorderShared(ctx, ids)
 }
 
 // cleanLicense trims the licence note and cuts it to maxLicenseRunes.
