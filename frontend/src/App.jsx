@@ -53,12 +53,35 @@ function AdminRoute({ children }) {
   );
 }
 
+const signedIn = () => !!localStorage.getItem('access_token');
+
+// The site's own address (and any unknown path) opens the dashboard for
+// someone already signed in, the login page otherwise. An expired access
+// token is fine here: the dashboard's first request refreshes it, and only
+// a refresh token that is gone or expired sends the user to /login.
+function HomeRedirect() {
+  return <Navigate to={signedIn() ? '/dashboard' : '/login'} replace />;
+}
+
+// Login and register are for signed-out visitors; a signed-in one goes on
+// to the dashboard instead of being asked for a password again.
+function SignedOutRoute({ children }) {
+  if (signedIn()) return <Navigate to="/dashboard" replace />;
+  return (
+    <>
+      <ChristmasLayer />
+      {children}
+    </>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<><ChristmasLayer /><LoginPage /></>} />
-        <Route path="/register" element={<><ChristmasLayer /><RegisterPage /></>} />
+        <Route path="/" element={<HomeRedirect />} />
+        <Route path="/login" element={<SignedOutRoute><LoginPage /></SignedOutRoute>} />
+        <Route path="/register" element={<SignedOutRoute><RegisterPage /></SignedOutRoute>} />
         <Route path="/dashboard" element={
           <PrivateRoute>
             <DashboardPage />
@@ -129,7 +152,7 @@ export default function App() {
             <CreateTestPage />
           </AdminRoute>
         } />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<HomeRedirect />} />
       </Routes>
       <GradingNotifier />
       <ServerWakeBanner />
