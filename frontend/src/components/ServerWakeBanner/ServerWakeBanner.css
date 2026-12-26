@@ -33,7 +33,7 @@
   width: 20px;
   height: 20px;
   border: 3px solid rgba(255, 255, 255, 0.25);
-  border-top-color: var(--xmas-gold-500);
+  border-top-color: var(--tet-gold-500);
   border-radius: 50%;
   animation: server-wake-spin 0.8s linear infinite;
 }

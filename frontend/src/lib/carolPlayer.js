@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { CAROLS } from './carols';
+import { TUNES } from './tetTunes';
 import { getMusic } from './api';
 
 // carolPlayer plays the shared tracks an admin uploaded for everyone, or,
-// while there are none, the carols in lib/carols.js as a music box,
+// while there are none, the Tết tunes in lib/tetTunes.js as a music box,
 // synthesised with Web Audio (no audio files); then the learner's own
 // uploads. Shared tracks and uploads (GET /api/music) play through an
 // <audio> element. It's a module singleton, so music keeps
@@ -37,7 +37,7 @@ function loadPrefs() {
 
 let state = { ...loadPrefs(), blocked: false, playing: false, sharedTracks: [], userTracks: [], libraryLoaded: false };
 
-// The playlist: the shared tracks (or the carols while there are none),
+// The playlist: the shared tracks (or the built-in tunes while there are none),
 // then the learner's uploads.
 function playlist() {
   const shared = state.sharedTracks.map((t) => ({
@@ -49,7 +49,7 @@ function playlist() {
     id: t.id,
   }));
   return [
-    ...(shared.length ? shared : CAROLS.map((c, i) => ({ kind: 'carol', key: `carol:${c.id}`, title: c.title, carol: i }))),
+    ...(shared.length ? shared : TUNES.map((c, i) => ({ kind: 'carol', key: `carol:${c.id}`, title: c.title, carol: i }))),
     ...state.userTracks.map((t) => ({
       kind: 'user',
       key: `user:${t.id}`,
@@ -102,7 +102,7 @@ function chordTones(name) {
   return { root, upper: shape.slice(1).map((s) => root + 12 + s) };
 }
 
-// Turns a carol into timed events: [{ beat, beats, kind, midi(s) }].
+// Turns a tune into timed events: [{ beat, beats, kind, midi(s) }].
 function eventsOf(song) {
   const events = [];
   let beat = 0;
@@ -124,8 +124,11 @@ function eventsOf(song) {
     for (let b = 1; b < song.beatsPerBar; b++) {
       events.push({ beat: start + b, beats: 0.6, kind: 'chord', midis: tones.upper });
     }
-    if (song.sleighBells) {
-      for (let b = 0; b < song.beatsPerBar; b++) events.push({ beat: start + b + 0.5, beats: 0.2, kind: 'bells' });
+    if (song.drums) {
+      for (let b = 0; b < song.beatsPerBar; b++) {
+        events.push({ beat: start + b, beats: 0.4, kind: 'drum', accent: b === 0 });
+        events.push({ beat: start + b + 0.5, beats: 0.2, kind: 'cymbal' });
+      }
     }
   });
 
@@ -153,7 +156,7 @@ function ensureContext() {
   const comp = ctx.createDynamicsCompressor();
   master.connect(comp).connect(ctx.destination);
 
-  // One second of white noise, reused for every sleigh-bell shake.
+  // One second of white noise, reused for every cymbal stroke.
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -203,7 +206,20 @@ function soft(midi, t, dur, level, type) {
   track(osc, [t, t + dur + 0.05]);
 }
 
-function sleighBells(t) {
+// The festival drum: a low thump that drops in pitch.
+function drum(t, accent) {
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(accent ? 0.42 : 0.2, t);
+  env.gain.exponentialRampToValueAtTime(0.0004, t + 0.32);
+  env.connect(master);
+  const osc = ctx.createOscillator();
+  osc.frequency.setValueAtTime(accent ? 150 : 190, t);
+  osc.frequency.exponentialRampToValueAtTime(accent ? 58 : 90, t + 0.16);
+  osc.connect(env);
+  track(osc, [t, t + 0.34]);
+}
+
+function cymbal(t) {
   const src = ctx.createBufferSource();
   src.buffer = noise;
   const hp = ctx.createBiquadFilter();
@@ -221,7 +237,8 @@ function schedule(e, t, spb) {
   if (e.kind === 'melody') bell(e.midi, t, dur, 0.32);
   else if (e.kind === 'bass') soft(e.midi, t, Math.min(dur, 1.6), 0.2, 'triangle');
   else if (e.kind === 'chord') e.midis.forEach((m) => soft(m, t, Math.min(dur, 0.5), 0.05, 'sine'));
-  else if (e.kind === 'bells') sleighBells(t);
+  else if (e.kind === 'drum') drum(t, e.accent);
+  else if (e.kind === 'cymbal') cymbal(t);
 }
 
 function silenceAll() {
@@ -237,9 +254,9 @@ function silenceAll() {
 
 function startSong(index, key) {
   silenceAll();
-  const carol = CAROLS[index];
-  const { events, totalBeats } = eventsOf(carol);
-  const spb = 60 / carol.bpm;
+  const tune = TUNES[index];
+  const { events, totalBeats } = eventsOf(tune);
+  const spb = 60 / tune.bpm;
   song = { events, totalBeats, index, key, spb, start: ctx.currentTime + 0.12, next: 0 };
 }
 

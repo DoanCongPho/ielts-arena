@@ -4,16 +4,22 @@ import { equipItem, getProfile, getShop, purchaseItem } from '../lib/api';
 import Avatar from '../components/ui/Avatar/Avatar';
 import Button from '../components/ui/Button/Button';
 import ConfirmDialog from '../components/ui/ConfirmDialog/ConfirmDialog';
-import { HollySprig } from '../components/ChristmasLayer/ornaments';
+import { CornerFrame, FruitTray } from '../components/TetLayer/art';
 import './PracticePage.css';
 import './ShopPage.css';
 
 const TABS = [
   { kind: 'avatar', label: 'Avatar' },
-  { kind: 'frame', label: 'Viền avatar' },
+  { kind: 'frame', label: 'Khung avatar' },
 ];
 
-// ShopPage is where XP is spent: Christmas avatars and frames, previewed
+// The seasons an item can belong to (internal/feature/shop/catalog.go).
+const SEASONS = {
+  tet: { label: 'Tết Đinh Mùi', dates: '26/12 đến 20/2' },
+  christmas: { label: 'Giáng sinh', dates: '1/12 đến 6/1' },
+};
+
+// ShopPage is where XP is spent: Tết and Christmas avatars and frames, previewed
 // on the learner's own portrait. Spending never lowers the level — only
 // the balance (lifetime XP minus purchases) goes down.
 export default function ShopPage() {
@@ -88,7 +94,7 @@ export default function ShopPage() {
     }
     if (!it.on_sale) {
       return (
-        <Button variant="secondary" disabled title="Chỉ đổi được từ 1/12 đến 6/1">
+        <Button variant="secondary" disabled title={SEASONS[it.season] && `Chỉ đổi được từ ${SEASONS[it.season].dates}`}>
           Hết mùa
         </Button>
       );
@@ -132,7 +138,8 @@ export default function ShopPage() {
             Đổi XP không làm giảm level — level tính theo tổng XP bạn đã kiếm. Mỗi đề làm lần đầu cho thêm XP.
           </p>
         </div>
-        <HollySprig size={72} className="shop-hero-holly" />
+        <CornerFrame size={36} />
+        <FruitTray size={118} className="shop-hero-art" />
       </section>
 
       <nav className="task-filters shop-tabs">
@@ -154,7 +161,7 @@ export default function ShopPage() {
       <div className="shop-grid">
         {items.map((it) => (
           <article key={it.id} className={`shop-card ${it.equipped ? 'shop-card-equipped' : ''}`}>
-            {it.season === 'christmas' && <span className="shop-card-season text-label">Giáng sinh</span>}
+            {SEASONS[it.season] && <span className="shop-card-season text-label">{SEASONS[it.season].label}</span>}
             <div className="shop-card-preview">
               <Avatar {...portrait} {...preview(it)} size={104} />
             </div>

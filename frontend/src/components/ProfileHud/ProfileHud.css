@@ -24,9 +24,9 @@
 
 .profile-hud-hat {
   position: absolute;
-  top: -16px;
-  left: 18px;
-  transform: rotate(18deg);
+  top: -19px;
+  left: 16px;
+  transform: rotate(14deg);
   pointer-events: none;
 }
 

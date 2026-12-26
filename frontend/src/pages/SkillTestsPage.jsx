@@ -9,18 +9,18 @@ import Card from '../components/ui/Card/Card';
 import CustomSpeakingList from '../components/CustomSpeakingList/CustomSpeakingList';
 import ModeChooser from '../components/ModeChooser/ModeChooser';
 import { UNTIMED_QUERY } from '../lib/useAttemptSession';
-import { Bauble, Bell, Garland, GiftBox, HollySprig, PineTree } from '../components/ChristmasLayer/ornaments';
-import { useChristmasTheme } from '../lib/seasonalTheme';
+import { BanhChung, BlossomGarland, DaoFlower, Lantern, LiXi, MaiFlower, Watermelon } from '../components/TetLayer/art';
+import { useTetTheme } from '../lib/seasonalTheme';
 import './PracticePage.css';
 
 // The ornaments a test card rotates through, by test number.
-const CARD_ORNAMENTS = [PineTree, GiftBox, Bauble, Bell];
+const CARD_ORNAMENTS = [LiXi, BanhChung, DaoFlower, Lantern, Watermelon, MaiFlower];
 
 export default function SkillTestsPage() {
   const navigate = useNavigate();
   const { skill } = useParams();
   const config = SKILL_CONFIG[skill];
-  const { active: christmas } = useChristmasTheme();
+  const { active: tet } = useTetTheme();
 
   const [taskFilter, setTaskFilter] = useState('all');
   // 0 = every volume of the selected series.
@@ -97,7 +97,7 @@ export default function SkillTestsPage() {
           </Button>
         </header>
 
-        {christmas && <Garland bulbs={24} className="practice-garland" />}
+        {tet && <BlossomGarland count={24} className="practice-garland" />}
 
         <nav className="skill-tabs">
           {SKILLS.map((s) => {
@@ -167,7 +167,7 @@ export default function SkillTestsPage() {
         <section key={g.key} className="test-group">
           {g.label && (
             <h2 className="test-group-title text-h3">
-              {christmas && <HollySprig size={28} />}
+              {tet && <DaoFlower size={26} />}
               {g.label}
             </h2>
           )}
@@ -185,9 +185,9 @@ export default function SkillTestsPage() {
                     config.examPath ? setChoosing({ test: t, untimed: true }) : navigate(config.attemptPath(t.id))
                   }
                 >
-                  {christmas && (
+                  {tet && (
                     <span className="test-card-ornament" aria-hidden="true">
-                      <Ornament size={config.examPath ? 58 : 76} />
+                      <Ornament size={Ornament === Lantern ? 30 : config.examPath ? 46 : 68} />
                     </span>
                   )}
                   {t.thumbnail_url && (

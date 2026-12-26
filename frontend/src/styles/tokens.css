@@ -89,8 +89,8 @@
      rebuilt ProfileHud's actual rendered height and update this once. */
   --layout-fixed-hud-offset: 176px;
 
-  /* Christmas palette — the seasonal theme and the XP shop's items draw
-     with these, so they're defined whether or not the theme is on. */
+  /* Christmas palette — the XP shop's Christmas items, which learners keep
+     for good, draw with these. */
   --xmas-red-600: #c0392b;
   --xmas-red-800: #8e1f1a;
   --xmas-red-fill: #fbe9e7;
@@ -99,10 +99,36 @@
   --xmas-green-fill: #e4f1e8;
   --xmas-gold-500: #e0b44c;
   --xmas-brown-600: #7a4b2a;
-  --xmas-snow-glow: rgba(160, 190, 220, 0.6);
   --xmas-night: #14324a;
   --xmas-skin: #f3cfa9;
   --xmas-ice: #bfe0f5;
+
+  /* Tết palette — the seasonal theme, the shop's Tết items and the
+     leaderboard draw with these, so they're defined whether or not the
+     theme is on: sơn mài (lacquer) reds, gold leaf, giấy dó paper, and the
+     pink of hoa đào and yellow of hoa mai. */
+  --tet-red-600: #c0211f;
+  --tet-red-800: #8a1216;
+  --tet-red-900: #4c090e;
+  --tet-red-fill: #fdebe3;
+  --tet-gold-100: #fbeecb;
+  --tet-gold-300: #f7dc93;
+  --tet-gold-500: #e8b53c;
+  --tet-gold-700: #a8741a;
+  --tet-paper: #fdf6e6;
+  --tet-paper-200: #f6e8c8;
+  --tet-dao-300: #fbd0d9;
+  --tet-dao-500: #f3869f;
+  --tet-dao-700: #c23a5e;
+  --tet-mai-300: #fff0a8;
+  --tet-mai-500: #f9c825;
+  --tet-leaf-400: #7fae4b;
+  --tet-leaf-600: #4d8538;
+  --tet-leaf-800: #2b5a2a;
+  --tet-bark: #5d3524;
+  --tet-bark-light: #93614a;
+  --tet-glow: rgba(247, 220, 147, 0.45);
+  --font-tet: 'Charm', 'Fraunces', Georgia, serif;
 
   /* Wood, for the leaderboard's board — darkest (frame) to lightest (plank
      highlights). */
@@ -119,9 +145,9 @@
   color-scheme: light;
 }
 
-/* The Christmas theme (lib/seasonalTheme.js, ChristmasLayer) re-points a
-   few base tokens; everything else follows from them. */
-:root[data-theme='christmas'] {
-  --paper-50: #f3f6f8;
-  --gradient-primary: linear-gradient(135deg, var(--xmas-green-600), var(--xmas-green-800));
+/* The Tết theme (lib/seasonalTheme.js, TetLayer) re-points a few base
+   tokens; everything else follows from them. */
+:root[data-theme='tet'] {
+  --paper-50: #fbf4e4;
+  --gradient-primary: linear-gradient(135deg, var(--tet-red-600), var(--tet-red-800));
 }

@@ -95,6 +95,35 @@ func TestInSeasonWindow(t *testing.T) {
 	}
 }
 
+func TestTetSeasonWindow(t *testing.T) {
+	cases := []struct {
+		date time.Time
+		want bool
+	}{
+		// 26 December starts at 17:00 UTC the day before in Vietnam.
+		{time.Date(2026, time.December, 25, 16, 59, 0, 0, time.UTC), false},
+		{time.Date(2026, time.December, 25, 17, 0, 0, 0, time.UTC), true},
+		{time.Date(2027, time.February, 6, 0, 0, 0, 0, time.UTC), true},
+		{time.Date(2027, time.February, 20, 16, 59, 0, 0, time.UTC), true},
+		{time.Date(2027, time.February, 20, 17, 0, 0, 0, time.UTC), false},
+	}
+	for _, c := range cases {
+		if got := inSeason(SeasonTet, c.date); got != c.want {
+			t.Errorf("inSeason(tet, %s) = %v, want %v", c.date, got, c.want)
+		}
+	}
+}
+
+func TestCatalogIDsAreUnique(t *testing.T) {
+	seen := map[string]bool{}
+	for _, it := range Catalog() {
+		if seen[it.ID] {
+			t.Errorf("duplicate item ID %q", it.ID)
+		}
+		seen[it.ID] = true
+	}
+}
+
 func TestEquipNeedsOwnershipAndTheRightSlot(t *testing.T) {
 	svc, _ := newShop(1000, december)
 	ctx := context.Background()

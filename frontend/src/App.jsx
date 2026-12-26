@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProfileHud from './components/ProfileHud/ProfileHud';
 import GradingNotifier from './components/GradingNotifier/GradingNotifier';
-import ChristmasLayer from './components/ChristmasLayer/ChristmasLayer';
+import TetLayer from './components/TetLayer/TetLayer';
 import ServerWakeBanner from './components/ServerWakeBanner/ServerWakeBanner';
 import MusicPlayer from './components/MusicPlayer/MusicPlayer';
 import LoginPage from './pages/LoginPage';
@@ -30,7 +30,7 @@ function PrivateRoute({ children, focus = false }) {
   return (
     <>
       {!focus && <ProfileHud />}
-      {!focus && <ChristmasLayer />}
+      {!focus && <TetLayer />}
       {children}
     </>
   );
@@ -47,7 +47,7 @@ function AdminRoute({ children }) {
   return (
     <>
       <ProfileHud />
-      <ChristmasLayer />
+      <TetLayer />
       {children}
     </>
   );
@@ -69,7 +69,7 @@ function SignedOutRoute({ children }) {
   if (signedIn()) return <Navigate to="/dashboard" replace />;
   return (
     <>
-      <ChristmasLayer />
+      <TetLayer />
       {children}
     </>
   );
