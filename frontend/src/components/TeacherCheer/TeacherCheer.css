@@ -1,0 +1,88 @@
+/* Above the menu: the teacher with the bubble beside him. */
+.teacher-cheer {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  margin: 0 0 var(--space-4);
+}
+
+.teacher-cheer-portrait {
+  flex: none;
+  width: clamp(150px, 42%, 220px);
+  height: auto;
+}
+
+.teacher-cheer-bubble {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--tet-gold-500);
+  border-radius: 18px;
+  background: var(--tet-paper);
+  color: var(--tet-red-800);
+  font-family: var(--font-tet);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The bubble's tail, pointing at the teacher. */
+.teacher-cheer-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -9px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: solid var(--tet-gold-500);
+  border-width: 0 0 2px 2px;
+  background: var(--tet-paper);
+  transform: rotate(45deg);
+}
+
+/* Beside the menu: bottom-left corner, the bubble over his head. The widths
+   keep him off the menu column and the Tết couplet beside it (whose outer
+   edge is 390px from the middle). */
+@media (min-width: 1241px) and (min-height: 621px) {
+  .teacher-cheer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    width: min(50vw - 330px, 62vh, 640px);
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .teacher-cheer-portrait {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  }
+
+  .teacher-cheer-bubble {
+    max-width: min(50vw - 390px - var(--space-6), 380px);
+    margin-left: var(--space-4);
+    font-size: clamp(19px, 1.5vw, 28px);
+  }
+
+  .teacher-cheer-bubble::after {
+    top: auto;
+    bottom: -9px;
+    left: 68%;
+    margin-top: 0;
+    border-width: 0 2px 2px 0;
+  }
+
+  /* He stands where the Tết spread's left half would. */
+  .dashboard-page .tet-scenery-left {
+    display: none;
+  }
+}

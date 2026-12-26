@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import Card from '../components/ui/Card/Card';
 import IconChip from '../components/ui/IconChip/IconChip';
 import { isAdmin, clearUserRole } from '../lib/auth';
+import TeacherCheer from '../components/TeacherCheer/TeacherCheer';
 import { TetCountdown, TetScenery } from '../components/TetLayer/TetLayer';
 import { useTetTheme } from '../lib/seasonalTheme';
 import './DashboardPage.css';
@@ -33,6 +34,7 @@ export default function DashboardPage() {
           {tet ? 'Khai bút đầu xuân: luyện một đề lấy lộc cả năm nhé?' : 'Welcome back. Ready to practice?'}
         </p>
         <TetCountdown />
+        <TeacherCheer />
 
         <nav className="dashboard-nav-list">
           {SKILL_NAV.map(({ skill, title, subtitle, path }) => (
