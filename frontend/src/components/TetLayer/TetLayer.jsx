@@ -28,12 +28,9 @@ const PETALS = Array.from({ length: 26 }, (_, i) => ({
   kind: i % 5 < 3 ? 'dao' : 'mai',
 }));
 
-// TetLayer switches the Tết theme on for the pages it's mounted on
-// (everything but the attempt pages, see App.jsx) by setting data-theme on
-// <html>, and lets peach and apricot petals drift over them. It's taken
-// off again on unmount, so an attempt page is always shown plain. Its
-// on/off switch (ThemeSwitch) is shown on those same pages, on or off.
-export default function TetLayer() {
+// Sets data-theme on <html> while the calling component is mounted and the
+// theme is on; reports whether it's on.
+function useTetOnPage() {
   const { active } = useTetTheme();
 
   useEffect(() => {
@@ -44,6 +41,15 @@ export default function TetLayer() {
       delete root.dataset.theme;
     };
   }, [active]);
+
+  return active;
+}
+
+// TetLayer switches the Tết theme on for the pages it's mounted on and
+// lets peach and apricot petals drift over them. Its on/off switch
+// (ThemeSwitch) is shown on those same pages, on or off.
+export default function TetLayer() {
+  const active = useTetOnPage();
 
   if (!active) return <ThemeSwitch />;
 
@@ -107,6 +113,23 @@ export function TetScenery() {
         <Firecrackers size={46} pairs={9} />
       </div>
       <CloudBand className="tet-clouds-front" />
+    </div>
+  );
+}
+
+// TetAttemptBackdrop is the theme for pages where someone is taking or
+// reviewing a test: the lacquer red, a bough at each top corner and the
+// waves along the bottom, behind the panels. Nothing on it moves, so
+// nothing pulls the eye off the text.
+export function TetAttemptBackdrop() {
+  const active = useTetOnPage();
+  if (!active) return null;
+  return (
+    <div className="tet-attempt-backdrop" aria-hidden="true">
+      <BronzeDrum className="tet-attempt-drum" />
+      <BlossomBranch kind="dao" className="tet-attempt-dao" />
+      <BlossomBranch kind="mai" className="tet-attempt-mai" />
+      <CloudBand className="tet-clouds-attempt" />
     </div>
   );
 }

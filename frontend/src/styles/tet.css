@@ -215,6 +215,101 @@
   position: relative;
 }
 
+/* === Taking or reviewing a test: paper panels framed in gold on the
+   lacquer backdrop (TetAttemptBackdrop). The panels stay near-white and
+   their text untouched, so long passages read as before. === */
+:root[data-theme='tet'] .attempt-page {
+  background: transparent;
+}
+
+:root[data-theme='tet'] .attempt-page > .practice-status,
+:root[data-theme='tet'] .speaking-title {
+  color: var(--tet-gold-100);
+}
+
+:root[data-theme='tet'] .attempt-header {
+  border-bottom-color: transparent;
+  margin-bottom: var(--space-3);
+}
+
+:root[data-theme='tet'] .attempt-back,
+:root[data-theme='tet'] .attempt-timer,
+:root[data-theme='tet'] .attempt-header .notes-toggle,
+:root[data-theme='tet'] .attempt-header .ui-button {
+  background: var(--tet-paper);
+  border-color: var(--tet-gold-500);
+}
+
+:root[data-theme='tet'] .attempt-timer-untimed {
+  color: var(--ink-700);
+}
+
+:root[data-theme='tet'] .attempt-prompt-panel,
+:root[data-theme='tet'] .attempt-answer-panel,
+:root[data-theme='tet'] .attempt-mode-card,
+:root[data-theme='tet'] .speaking-stage,
+:root[data-theme='tet'] .listening-dock-player,
+:root[data-theme='tet'] .question-nav-bar {
+  border: 2px solid var(--tet-gold-500);
+  box-shadow: 0 0 0 3px var(--tet-red-900), 0 0 0 4px var(--tet-gold-700), 0 10px 26px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='tet'] .question-nav-bar {
+  margin-top: var(--space-4);
+}
+
+:root[data-theme='tet'] .listening-dock {
+  gap: var(--space-3);
+  background: transparent;
+}
+
+:root[data-theme='tet'] .listening-dock .question-nav-bar {
+  margin-top: 0;
+}
+
+/* The scrolling column's own edge would cut the frame's outer lines. */
+:root[data-theme='tet'] .listening-exam-page .listening-exam-layout {
+  padding: 4px;
+}
+
+:root[data-theme='tet'] .reading-passage-title,
+:root[data-theme='tet'] .attempt-prompt-panel h2 {
+  color: var(--tet-red-800);
+}
+
+:root[data-theme='tet'] .question-nav-part-active {
+  border-color: var(--tet-gold-500);
+  background: var(--tet-gold-100);
+  box-shadow: inset 0 -2px 0 var(--tet-red-600);
+}
+
+/* In a review the score sits on the backdrop itself: give it a slip of
+   paper to be read on. */
+:root[data-theme='tet'] .submission-multi-review > .autograde-result,
+:root[data-theme='tet'] .speaking-result > .ui-score-card {
+  border: 2px solid var(--tet-gold-500);
+  border-radius: var(--radius-card);
+  background: var(--tet-paper);
+}
+
+:root[data-theme='tet'] .submission-multi-review > .autograde-result {
+  padding: var(--space-2) var(--space-4);
+}
+
+:root[data-theme='tet'] .submission-multi-review > .autograde-result .ui-score-card {
+  padding: 0;
+  border-bottom: none;
+}
+
+:root[data-theme='tet'] .speaking-result > .ui-score-card {
+  margin-bottom: 0;
+}
+
+:root[data-theme='tet'] .speaking-result-criterion,
+:root[data-theme='tet'] .speaking-result-section {
+  border-color: var(--tet-gold-500);
+}
+
 /* === Submissions === */
 :root[data-theme='tet'] .submission-row:hover {
   background: var(--tet-red-fill);
