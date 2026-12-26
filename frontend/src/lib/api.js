@@ -11,17 +11,56 @@ export const API_BASE = import.meta.env.VITE_API_BASE || '';
 // it (Vercel) answers 502/503/504 if that takes too long. apiFetch retries
 // those instead of failing, and while it does, `serverWaking` is true so
 // ServerWakeBanner can say "Máy chủ đang khởi động".
+//
+// Render's edge (Cloudflare) can also answer for a sleeping API with a 429
+// "Just a moment…" page meant to check for a real browser. Requests coming
+// through the proxy can't pass that check, so they never wake the API. The
+// learner's own browser can: wakeDirectly calls Render without the proxy,
+// and if that isn't enough the banner offers a link to open it in a tab.
 
-const WAKE_DELAYS_MS = [2000, 4000, 6000, 8000, 10000, 12000, 15000];
+const WAKE_DELAYS_MS = [2000, 4000, 6000, 8000, 10000, 12000, 15000, 15000, 15000];
 const WAKE_EVENT = 'server:waking';
+export const WAKE_URL = import.meta.env.VITE_API_WAKE_URL || 'https://ielts-arena-api.onrender.com/health';
+const WAKE_PING_EVERY_MS = 15000;
+// Challenged this many times in a row, a request asks for the banner's link.
+const CHALLENGES_BEFORE_LINK = 4;
 // How many requests are currently waiting for the API to wake; the banner
 // shows while any is, so one finishing doesn't hide it for the others.
 let wakingRequests = 0;
+let wakeLinkNeeded = false;
+let lastWakePing = -Infinity;
 
 function changeWaking(delta) {
   const before = wakingRequests > 0;
   wakingRequests += delta;
+  if (wakingRequests === 0) wakeLinkNeeded = false;
   if (before !== wakingRequests > 0) window.dispatchEvent(new Event(WAKE_EVENT));
+}
+
+// isEdgeChallenge spots Cloudflare's 429 page. The API's own errors are JSON.
+function isEdgeChallenge(res) {
+  if (res?.status !== 429) return false;
+  return res.headers.get('cf-mitigated') === 'challenge'
+    || !(res.headers.get('content-type') || '').includes('json');
+}
+
+// wakeDirectly pings Render from this browser. The answer can't be read
+// (no-cors) and doesn't matter: arriving is what starts the API.
+function wakeDirectly() {
+  const now = performance.now();
+  if (now - lastWakePing < WAKE_PING_EVERY_MS) return;
+  lastWakePing = now;
+  fetch(WAKE_URL, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' }).catch(() => {});
+}
+
+function askForWakeLink() {
+  if (wakeLinkNeeded) return;
+  wakeLinkNeeded = true;
+  window.dispatchEvent(new Event(WAKE_EVENT));
+}
+
+export function isWakeLinkNeeded() {
+  return wakeLinkNeeded;
 }
 
 export function isServerWaking() {
@@ -40,15 +79,16 @@ export class ServerAsleepError extends Error {
   }
 }
 
-// apiFetch is fetch that waits out a sleeping API. A 502/503 means the
-// proxy never reached the API, so any request is safe to resend. A 504 or
-// a dropped connection may mean the API did get it, so those are retried
-// only for requests that are safe to repeat: GET/HEAD, or when the caller
-// says so with { retryUnsure: true } (signing in, refreshing a token).
+// apiFetch is fetch that waits out a sleeping API. A 502/503 or an edge
+// challenge means the API never got the request, so any is safe to resend.
+// A 504 or a dropped connection may mean the API did get it, so those are
+// retried only for requests that are safe to repeat: GET/HEAD, or when the
+// caller says so with { retryUnsure: true } (signing in, refreshing a token).
 export async function apiFetch(url, options = {}, { retryUnsure = false } = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const safeToRepeat = retryUnsure || method === 'GET' || method === 'HEAD';
   let waiting = false;
+  let challenges = 0;
   try {
     for (let attempt = 0; ; attempt++) {
       let res = null;
@@ -57,12 +97,18 @@ export async function apiFetch(url, options = {}, { retryUnsure = false } = {}) 
       } catch (err) {
         if (!safeToRepeat || options.signal?.aborted) throw err;
       }
-      const asleep = res === null || res.status === 502 || res.status === 503 || (res.status === 504 && safeToRepeat);
+      const challenged = isEdgeChallenge(res);
+      const asleep = challenged || res === null || res.status === 502 || res.status === 503 || (res.status === 504 && safeToRepeat);
       if (!asleep) return res;
       if (attempt >= WAKE_DELAYS_MS.length) throw new ServerAsleepError();
       if (!waiting) {
         waiting = true;
         changeWaking(1);
+      }
+      if (challenged) {
+        wakeDirectly();
+        challenges += 1;
+        if (challenges >= CHALLENGES_BEFORE_LINK) askForWakeLink();
       }
       await new Promise((resolve) => setTimeout(resolve, WAKE_DELAYS_MS[attempt]));
     }
