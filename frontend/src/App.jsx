@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProfileHud from './components/ProfileHud/ProfileHud';
 import GradingNotifier from './components/GradingNotifier/GradingNotifier';
-import TetLayer from './components/TetLayer/TetLayer';
+import TetLayer, { TetAttemptBackdrop } from './components/TetLayer/TetLayer';
 import ServerWakeBanner from './components/ServerWakeBanner/ServerWakeBanner';
 import MusicPlayer from './components/MusicPlayer/MusicPlayer';
 import LoginPage from './pages/LoginPage';
@@ -21,16 +21,19 @@ import ShopPage from './pages/ShopPage';
 import LeaderboardPage from './pages/LeaderboardPage';
 import { isAdmin } from './lib/auth';
 
-// `focus` hides the ProfileHud and the seasonal theme — used on attempt
+// `focus` hides the ProfileHud and the falling petals — used on attempt
 // pages and the review of a submission, where the test takes the whole
-// screen and the candidate navigates away on their own.
-function PrivateRoute({ children, focus = false }) {
+// screen and the candidate navigates away on their own. Those get the Tết
+// theme as a still backdrop, except the exam view (`plain`), which stays
+// the way the real computer-delivered test looks.
+function PrivateRoute({ children, focus = false, plain = false }) {
   const token = localStorage.getItem('access_token');
   if (!token) return <Navigate to="/login" replace />;
   return (
     <>
       {!focus && <ProfileHud />}
       {!focus && <TetLayer />}
+      {focus && !plain && <TetAttemptBackdrop />}
       {children}
     </>
   );
@@ -108,7 +111,7 @@ export default function App() {
           </PrivateRoute>
         } />
         <Route path="/exam/:skill/:testId" element={
-          <PrivateRoute focus>
+          <PrivateRoute focus plain>
             <ExamPage />
           </PrivateRoute>
         } />

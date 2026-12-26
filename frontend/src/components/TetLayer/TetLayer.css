@@ -290,6 +290,42 @@
 .tet-wave-a { fill: var(--tet-red-800); stroke: var(--tet-gold-500); stroke-width: 1.4; }
 .tet-wave-b { fill: var(--tet-red-600); stroke: var(--tet-gold-700); stroke-width: 1; }
 
+/* === Behind a test being taken or reviewed (still) === */
+.tet-attempt-backdrop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, var(--tet-red-600), var(--tet-red-800) 55%, var(--tet-red-900) 100%);
+}
+
+.tet-attempt-backdrop > * {
+  position: absolute;
+}
+
+.tet-attempt-drum {
+  top: 50%;
+  left: 50%;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  color: var(--tet-gold-500);
+  opacity: 0.2;
+}
+
+.tet-attempt-dao,
+.tet-attempt-mai {
+  top: -14px;
+  width: clamp(180px, 24vw, 420px);
+}
+
+.tet-attempt-dao { left: 0; }
+.tet-attempt-mai { right: 0; transform: scaleX(-1); }
+
+.tet-clouds-attempt {
+  height: 44px;
+}
+
 /* Big screens: the spread and the lanterns grow with the room. */
 @media (min-width: 1800px) {
   .tet-scenery-side,
