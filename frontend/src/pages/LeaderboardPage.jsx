@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { getLeaderboard } from '../lib/api';
 import Avatar from '../components/ui/Avatar/Avatar';
 import Button from '../components/ui/Button/Button';
-import { CandyCane, GiftBox, HollySprig } from '../components/ChristmasLayer/ornaments';
-import { Medal, PineGarland, SnowCap, TopStar } from '../components/Leaderboard/decorations';
+import { BanhChung, CornerFrame, Couplet, LiXi, Watermelon } from '../components/TetLayer/art';
+import { BlossomSwag, Medal, TempleRoof, TopStar } from '../components/Leaderboard/decorations';
+import { COUPLET } from '../lib/seasonalTheme';
 import './PracticePage.css';
 import './LeaderboardPage.css';
 
@@ -27,8 +28,8 @@ const SKILLS = [
 
 const fmt = (n) => n.toLocaleString('vi-VN');
 
-// LeaderboardPage is the "Bảng vàng": a wooden board hung with Christmas
-// pine, ranking learners by XP or by tests finished — this week (from
+// LeaderboardPage is the "Bảng vàng": a lacquer board under a
+// temple roof, hung with Tết blossoms, ranking learners by XP or by tests finished — this week (from
 // Monday, Vietnam time) or of all time — with each learner's tests per
 // skill. The top three stand on a podium.
 export default function LeaderboardPage() {
@@ -70,20 +71,17 @@ export default function LeaderboardPage() {
       </div>
 
       <section className="lb-board" aria-label="Bảng xếp hạng">
-        <SnowCap />
-        <PineGarland />
-        <span className="lb-nail lb-nail-tl" />
-        <span className="lb-nail lb-nail-tr" />
-        <span className="lb-nail lb-nail-bl" />
-        <span className="lb-nail lb-nail-br" />
-        <HollySprig size={64} className="lb-holly lb-holly-left" />
-        <HollySprig size={64} className="lb-holly lb-holly-right" />
+        <TempleRoof />
+        <CornerFrame size={52} />
+        <BlossomSwag />
+        <Couplet words={COUPLET[0]} className="lb-couplet lb-couplet-left" />
+        <Couplet words={COUPLET[1]} className="lb-couplet lb-couplet-right" />
 
         <div className="lb-sign">
           <span className="lb-sign-rope lb-sign-rope-left" />
           <span className="lb-sign-rope lb-sign-rope-right" />
           <h2 className="lb-sign-title">Bảng Vàng</h2>
-          <p className="lb-sign-sub">IELTS Arena · Mùa Giáng sinh</p>
+          <p className="lb-sign-sub">IELTS Arena · Tết Đinh Mùi</p>
         </div>
 
         <div className="lb-periods" role="tablist" aria-label="Khoảng thời gian">
@@ -178,12 +176,12 @@ export default function LeaderboardPage() {
         )}
 
         <div className="lb-corner lb-corner-left" aria-hidden="true">
-          <CandyCane size={58} />
-          <GiftBox size={54} />
+          <BanhChung size={76} />
+          <LiXi size={56} />
         </div>
         <div className="lb-corner lb-corner-right" aria-hidden="true">
-          <GiftBox size={48} />
-          <CandyCane size={58} />
+          <LiXi size={56} />
+          <Watermelon size={72} />
         </div>
       </section>
     </div>

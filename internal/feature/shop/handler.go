@@ -99,7 +99,7 @@ func writeShopError(w http.ResponseWriter, code string, err error) {
 	case errors.Is(err, ErrNotOwned):
 		httpx.WriteError(w, http.StatusConflict, "shop.not_owned", "Bạn cần đổi vật phẩm này trước khi dùng.")
 	case errors.Is(err, ErrOutOfSeason):
-		httpx.WriteError(w, http.StatusConflict, "shop.out_of_season", "Vật phẩm này chỉ đổi được trong mùa Giáng sinh (1/12 – 6/1).")
+		httpx.WriteError(w, http.StatusConflict, "shop.out_of_season", "Vật phẩm này đã hết mùa, chưa đổi được lúc này.")
 	case errors.Is(err, ErrWrongSlot):
 		httpx.WriteError(w, http.StatusBadRequest, "shop.wrong_slot", "Vật phẩm không dùng được ở vị trí này.")
 	default:

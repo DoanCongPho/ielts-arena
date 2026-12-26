@@ -276,3 +276,22 @@
   margin-top: var(--space-6);
   color: var(--ink-700);
 }
+
+/* === Phones: the title row goes under the ProfileHud, not beside it === */
+@media (max-width: 640px) {
+  .practice-top .practice-header {
+    min-height: 0;
+    padding-top: calc(var(--profile-hud-height, 0px) + var(--space-3));
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .skill-tab {
+    padding: var(--space-3) var(--space-1);
+    font-size: 13px;
+  }
+
+  .practice-top .task-filters {
+    flex-wrap: wrap;
+  }
+}

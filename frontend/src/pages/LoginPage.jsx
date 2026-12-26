@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Card from '../components/ui/Card/Card';
 import Button from '../components/ui/Button/Button';
 import { API_BASE, ServerAsleepError, apiFetch } from '../lib/api';
-import { ChristmasScenery } from '../components/ChristmasLayer/ChristmasLayer';
+import { TetScenery } from '../components/TetLayer/TetLayer';
+import { CornerFrame } from '../components/TetLayer/art';
+import { useTetTheme } from '../lib/seasonalTheme';
 import './AuthPage.css';
 
 function EyeIcon({ open }) {
@@ -23,6 +25,7 @@ function EyeIcon({ open }) {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { active: tet } = useTetTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const [sessionExpired] = useState(() => searchParams.get('reason') === 'expired');
   const [form, setForm] = useState({ email: '', password: '' });
@@ -75,6 +78,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <Card className="auth-card-wrapper">
+        {tet && <CornerFrame />}
         <div className="auth-card-header">
           <h1 className="text-display-sm">IELTS Arena</h1>
           <p className="text-body-sm">Welcome back! Sign in to continue.</p>
@@ -128,7 +132,7 @@ export default function LoginPage() {
           <Link to="/register">Register</Link>
         </p>
       </Card>
-      <ChristmasScenery />
+      <TetScenery />
     </div>
   );
 }

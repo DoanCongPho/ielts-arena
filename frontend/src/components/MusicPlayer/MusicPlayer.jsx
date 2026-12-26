@@ -48,10 +48,10 @@ export default function MusicPlayer() {
   if (quiet) return null;
 
   const { playing, title, index, count, volume, currentTrack } = player;
-  const label = on ? 'Tắt nhạc Giáng sinh' : 'Bật nhạc Giáng sinh';
+  const label = on ? 'Tắt nhạc Tết' : 'Bật nhạc Tết';
 
   return (
-    <div className={`music-player ${on ? 'music-player-on' : ''}`} aria-label="Nhạc Giáng sinh">
+    <div className={`music-player ${on ? 'music-player-on' : ''}`} aria-label="Nhạc Tết">
       {panelOpen && <MyMusicPanel player={player} onClose={() => setPanelOpen(false)} />}
 
       <button
@@ -68,7 +68,7 @@ export default function MusicPlayer() {
         </span>
       </button>
 
-      {!on && <span className="music-player-hint">Nhạc Noel</span>}
+      {!on && <span className="music-player-hint">Nhạc Tết</span>}
 
       {on && (
         <>
@@ -403,7 +403,7 @@ function MyMusicPanel({ player, onClose }) {
       {(shared.length > 0 || admin) && (
         <section className="music-panel-section">
           <p className="music-panel-note">
-            Mọi người đều nghe.{shared.length ? '' : ' Chưa có bài nào — đang phát nhạc Noel có sẵn.'}
+            Mọi người đều nghe.{shared.length ? '' : ' Chưa có bài nào — đang phát nhạc Tết có sẵn.'}
           </p>
           {shared.length > 0 && trackList(shared, admin, admin && shared.length > 1)}
           {admin && requests?.length > 0 && (

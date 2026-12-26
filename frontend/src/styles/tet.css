@@ -1,0 +1,227 @@
+/* The Tết theme's page styling. Everything here is scoped to
+   :root[data-theme='tet'] (set by TetLayer), so with the theme off the app
+   looks exactly as without this file. Colors come from the --tet-* tokens
+   in tokens.css. */
+
+/* === Backdrops: giấy dó paper for lists, lacquer night for the roomy
+   pages === */
+:root[data-theme='tet'] .practice-page {
+  background:
+    radial-gradient(circle at 20% 30%, var(--tet-paper-200) 0 1px, transparent 2px) 0 0 / 46px 46px,
+    radial-gradient(circle at 70% 75%, var(--tet-gold-300) 0 1px, transparent 2px) 0 0 / 74px 74px,
+    linear-gradient(180deg, var(--tet-paper), var(--paper-50));
+}
+
+:root[data-theme='tet'] .dashboard-page,
+:root[data-theme='tet'] .auth-page {
+  background: radial-gradient(ellipse at 50% 42%, var(--tet-red-600), var(--tet-red-800) 46%, var(--tet-red-900) 100%);
+}
+
+/* === The pinned head: a lacquer panel edged in gold === */
+:root[data-theme='tet'] .practice-top {
+  background: linear-gradient(180deg, var(--tet-red-900), var(--tet-red-800) 70%, var(--tet-red-600));
+  border-bottom: 3px solid var(--tet-gold-500);
+  box-shadow: 0 6px 18px rgba(76, 9, 14, 0.25);
+}
+
+:root[data-theme='tet'] .practice-top .practice-header {
+  margin-bottom: var(--space-2);
+}
+
+:root[data-theme='tet'] .practice-header h1 {
+  color: var(--tet-gold-300);
+}
+
+.practice-garland {
+  margin: 0 calc(var(--space-6) * -1) var(--space-3);
+}
+
+/* === Skill tabs and filters === */
+:root[data-theme='tet'] .skill-tabs {
+  border-color: var(--tet-gold-500);
+}
+
+:root[data-theme='tet'] .skill-tab,
+:root[data-theme='tet'] .task-filter-pill {
+  background: var(--tet-paper);
+}
+
+:root[data-theme='tet'] .skill-tab.active,
+:root[data-theme='tet'] .task-filter-pill.active {
+  background: linear-gradient(180deg, var(--tet-gold-300), var(--tet-gold-500));
+  border-color: var(--tet-gold-500);
+  color: var(--tet-red-900);
+}
+
+:root[data-theme='tet'] .skill-tab.active {
+  box-shadow: inset 0 -3px 0 var(--tet-red-600);
+}
+
+:root[data-theme='tet'] .shop-tabs .task-filter-pill,
+:root[data-theme='tet'] .task-filter-pill:not(.active):hover {
+  border-color: var(--tet-gold-500);
+}
+
+/* === Book headings === */
+:root[data-theme='tet'] .test-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--tet-red-800);
+}
+
+/* === Khung on cards: a gold line with scooped corners, as on lacquer
+   boxes and altar panels === */
+:root[data-theme='tet'] .test-card,
+:root[data-theme='tet'] .shop-card,
+:root[data-theme='tet'] .dashboard-nav-item {
+  position: relative;
+  background: linear-gradient(160deg, var(--surface-0), var(--tet-paper));
+  border-color: var(--tet-gold-300);
+}
+
+:root[data-theme='tet'] .test-card::before,
+:root[data-theme='tet'] .shop-card::before,
+:root[data-theme='tet'] .dashboard-nav-item::before {
+  --line: var(--tet-gold-500);
+  --r: 14px;
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, transparent calc(var(--r) - 2px), var(--line) calc(var(--r) - 1.5px) calc(var(--r) - 0.5px), transparent var(--r)) 0 0 / var(--r) var(--r),
+    radial-gradient(circle at 100% 0, transparent calc(var(--r) - 2px), var(--line) calc(var(--r) - 1.5px) calc(var(--r) - 0.5px), transparent var(--r)) 100% 0 / var(--r) var(--r),
+    radial-gradient(circle at 0 100%, transparent calc(var(--r) - 2px), var(--line) calc(var(--r) - 1.5px) calc(var(--r) - 0.5px), transparent var(--r)) 0 100% / var(--r) var(--r),
+    radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 2px), var(--line) calc(var(--r) - 1.5px) calc(var(--r) - 0.5px), transparent var(--r)) 100% 100% / var(--r) var(--r),
+    linear-gradient(var(--line), var(--line)) 50% 0 / calc(100% - 2 * var(--r)) 1px,
+    linear-gradient(var(--line), var(--line)) 50% 100% / calc(100% - 2 * var(--r)) 1px,
+    linear-gradient(var(--line), var(--line)) 0 50% / 1px calc(100% - 2 * var(--r)),
+    linear-gradient(var(--line), var(--line)) 100% 50% / 1px calc(100% - 2 * var(--r));
+  background-repeat: no-repeat;
+}
+
+/* === Test cards === */
+:root[data-theme='tet'] .test-card {
+  min-height: 112px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+:root[data-theme='tet'] .test-card:hover {
+  border-color: var(--tet-red-600);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+:root[data-theme='tet'] .test-card-body {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+}
+
+.test-card-ornament {
+  position: absolute;
+  right: var(--space-5);
+  top: 50%;
+  transform: translateY(-50%) rotate(-6deg);
+  transform-origin: 50% 0;
+}
+
+.test-card:hover .test-card-ornament {
+  animation: tet-card-swing 0.9s ease-in-out;
+}
+
+/* A card with the Luyện tập / Thi buttons: the ornament sits beside the
+   tags, above the buttons. */
+.test-card:has(.test-card-modes) .test-card-ornament {
+  top: 44px;
+}
+
+@keyframes tet-card-swing {
+  0%,
+  100% {
+    transform: translateY(-50%) rotate(-6deg);
+  }
+  30% {
+    transform: translateY(-50%) rotate(8deg);
+  }
+  65% {
+    transform: translateY(-50%) rotate(-10deg);
+  }
+}
+
+/* The XP chip becomes a little lì xì. */
+:root[data-theme='tet'] .test-card-xp-chip {
+  color: var(--tet-gold-100);
+  background: linear-gradient(180deg, var(--tet-red-600), var(--tet-red-800));
+  box-shadow: inset 0 0 0 1px var(--tet-gold-500);
+}
+
+/* === Dashboard === */
+:root[data-theme='tet'] .dashboard-column {
+  position: relative;
+  z-index: 2;
+}
+
+:root[data-theme='tet'] .dashboard-column h1 {
+  font-family: var(--font-tet);
+  font-size: clamp(36px, 5vw, 54px);
+  line-height: 1.35;
+  color: var(--tet-gold-300);
+  text-shadow: 0 2px 0 var(--tet-red-900), 0 0 26px var(--tet-glow);
+}
+
+:root[data-theme='tet'] .dashboard-tag {
+  color: var(--tet-gold-500);
+}
+
+:root[data-theme='tet'] .dashboard-subtitle {
+  margin-bottom: var(--space-4);
+  color: var(--tet-gold-100);
+}
+
+:root[data-theme='tet'] .dashboard-nav-item:hover {
+  border-color: var(--tet-gold-500);
+  box-shadow: 0 0 0 2px var(--tet-gold-500), 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='tet'] .dashboard-nav-subtitle {
+  color: var(--ink-700);
+}
+
+/* Narrow screens: start the column below the ProfileHud. */
+@media (max-width: 1000px) {
+  :root[data-theme='tet'] .dashboard-column {
+    padding-top: calc(var(--profile-hud-height, 80px) + var(--space-5));
+  }
+}
+
+/* === Sign-in === */
+:root[data-theme='tet'] .auth-card-wrapper {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-7) var(--space-6);
+  background: linear-gradient(160deg, var(--surface-0), var(--tet-paper));
+  box-shadow: 0 0 0 4px var(--tet-red-800), 0 0 0 6px var(--tet-gold-500), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='tet'] .auth-card-header h1 {
+  color: var(--tet-red-800);
+}
+
+/* The form sits over the frame, which is drawn on the card. */
+:root[data-theme='tet'] .auth-form,
+:root[data-theme='tet'] .auth-switch {
+  position: relative;
+}
+
+/* === Submissions === */
+:root[data-theme='tet'] .submission-row:hover {
+  background: var(--tet-red-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-card:hover .test-card-ornament {
+    animation: none;
+  }
+}

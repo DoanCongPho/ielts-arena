@@ -25,7 +25,7 @@ type AppConfig struct {
 	Port        int
 	AutoMigrate bool
 	// ShopForceSeason puts a season's shop items on sale whatever the
-	// date ("christmas"). For local testing only; empty in production.
+	// date ("christmas" or "tet"). For local testing only; empty in production.
 	ShopForceSeason string
 	SecretKey       []byte
 	// AllowedOrigins is empty for the default same-origin deployment (the

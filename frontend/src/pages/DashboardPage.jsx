@@ -2,8 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import Card from '../components/ui/Card/Card';
 import IconChip from '../components/ui/IconChip/IconChip';
 import { isAdmin, clearUserRole } from '../lib/auth';
-import { ChristmasScenery } from '../components/ChristmasLayer/ChristmasLayer';
-import { useChristmasTheme } from '../lib/seasonalTheme';
+import { TetCountdown, TetScenery } from '../components/TetLayer/TetLayer';
+import { useTetTheme } from '../lib/seasonalTheme';
 import './DashboardPage.css';
 
 const SKILL_NAV = [
@@ -15,7 +15,7 @@ const SKILL_NAV = [
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { active: christmas } = useChristmasTheme();
+  const { active: tet } = useTetTheme();
 
   function handleLogout() {
     localStorage.removeItem('access_token');
@@ -28,10 +28,11 @@ export default function DashboardPage() {
     <div className="dashboard-page">
       <div className="dashboard-column">
         <span className="dashboard-tag text-label">IELTS Arena</span>
-        <h1 className="text-display-sm">Dashboard</h1>
+        <h1 className="text-display-sm">{tet ? 'Chúc Mừng Năm Mới' : 'Dashboard'}</h1>
         <p className="dashboard-subtitle text-body">
-          {christmas ? 'Giáng sinh an lành! Luyện một đề trước khi mở quà nhé?' : 'Welcome back. Ready to practice?'}
+          {tet ? 'Khai bút đầu xuân: luyện một đề lấy lộc cả năm nhé?' : 'Welcome back. Ready to practice?'}
         </p>
+        <TetCountdown />
 
         <nav className="dashboard-nav-list">
           {SKILL_NAV.map(({ skill, title, subtitle, path }) => (
@@ -93,7 +94,7 @@ export default function DashboardPage() {
             <IconChip icon="gift" size={52} />
             <span className="dashboard-nav-text">
               <span className="dashboard-nav-title text-h2">Đổi XP</span>
-              <span className="dashboard-nav-subtitle text-body">Avatar và viền Giáng sinh</span>
+              <span className="dashboard-nav-subtitle text-body">Avatar và khung Tết Đinh Mùi</span>
             </span>
           </Card>
 
@@ -129,7 +130,7 @@ export default function DashboardPage() {
           </Card>
         </nav>
       </div>
-      <ChristmasScenery />
+      <TetScenery />
     </div>
   );
 }

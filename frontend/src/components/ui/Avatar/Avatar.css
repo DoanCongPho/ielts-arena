@@ -37,12 +37,25 @@
   pointer-events: none;
 }
 
-/* frame-lights: the bulbs twinkle in turn. */
+/* frame-lights' bulbs and frame-phao-hoa's bursts twinkle in turn. */
 .shop-frame-bulb {
-  animation: xmas-twinkle 1.6s ease-in-out infinite;
+  animation: tet-twinkle 1.6s ease-in-out infinite;
+}
+
+/* frame-trong-dong and frame-rong turn slowly around the portrait. */
+.shop-frame-spin {
+  transform-origin: 50px 50px;
+  animation: shop-frame-spin 40s linear infinite;
+}
+
+@keyframes shop-frame-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shop-frame-spin,
   .shop-frame-bulb {
     animation: none;
   }

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProfile } from '../../lib/api';
-import { useChristmasTheme } from '../../lib/seasonalTheme';
+import { useTetTheme } from '../../lib/seasonalTheme';
 import BandMeter from '../ui/BandMeter/BandMeter';
 import Avatar from '../ui/Avatar/Avatar';
-import { SantaHat } from '../ChristmasLayer/ornaments';
+import { NonLa } from '../TetLayer/art';
 import './ProfileHud.css';
 
 export default function ProfileHud() {
   const [profile, setProfile] = useState(null);
   const navigate = useNavigate();
-  const christmas = useChristmasTheme();
+  const tet = useTetTheme();
   const hudRef = useRef(null);
   const loaded = profile != null;
 
@@ -75,8 +75,8 @@ export default function ProfileHud() {
       <div className="profile-hud-main">
         <span className="profile-hud-avatar-wrap">
           <Avatar name={name} imageURL={imageURL} avatarId={avatarId} frameId={frameId} size={frameId ? 68 : 56} />
-          {/* A Santa hat in season, unless a frame is already dressing it up. */}
-          {christmas.active && !frameId && <SantaHat size={34} className="profile-hud-hat" />}
+          {/* A nón lá in season, unless a frame is already dressing it up. */}
+          {tet.active && !frameId && <NonLa size={40} className="profile-hud-hat" />}
         </span>
         <div className="profile-hud-info">
           <div className="profile-hud-name-row">
@@ -96,7 +96,7 @@ export default function ProfileHud() {
               onClick={() => navigate('/shop')}
               title="XP còn đổi được — mở cửa hàng"
             >
-              <span aria-hidden="true">🎁</span> {xpBalance} XP · Đổi quà
+              <span aria-hidden="true">🧧</span> {xpBalance} XP · Đổi quà
             </button>
           </div>
         </div>

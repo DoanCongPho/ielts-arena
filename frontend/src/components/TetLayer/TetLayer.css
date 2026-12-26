@@ -1,0 +1,342 @@
+/* === Falling petals === */
+.tet-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 900; /* over the pages, under the ProfileHud and dialogs */
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tet-petal {
+  position: absolute;
+  top: -20px;
+  border-radius: 80% 10% 80% 30%;
+  animation: tet-petal-fall linear infinite;
+  will-change: transform;
+}
+
+.tet-petal-dao {
+  background: linear-gradient(135deg, var(--tet-dao-300), var(--tet-dao-500));
+}
+
+.tet-petal-mai {
+  background: linear-gradient(135deg, var(--tet-mai-300), var(--tet-mai-500));
+}
+
+@keyframes tet-petal-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0) rotateY(0);
+  }
+  25% {
+    transform: translate3d(var(--petal-drift), 27vh, 0) rotate(110deg) rotateY(150deg);
+  }
+  50% {
+    transform: translate3d(0, 54vh, 0) rotate(190deg) rotateY(300deg);
+  }
+  75% {
+    transform: translate3d(var(--petal-drift), 80vh, 0) rotate(290deg) rotateY(420deg);
+  }
+  100% {
+    transform: translate3d(0, 106vh, 0) rotate(380deg) rotateY(560deg);
+  }
+}
+
+@keyframes tet-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes tet-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* === Ornaments === */
+.tet-ornament,
+.tet-branch,
+.tet-drum {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* === Garland of blossoms and small lanterns === */
+.tet-garland {
+  position: relative;
+  height: 28px;
+  pointer-events: none;
+}
+
+.tet-garland-cord {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 12px;
+}
+
+.tet-garland-item {
+  position: absolute;
+  top: 3px;
+  width: 20px;
+  margin-left: -10px;
+  display: flex;
+  justify-content: center;
+  transform-origin: 50% 0;
+  animation: tet-sway 3.6s ease-in-out infinite;
+  animation-delay: var(--sway-delay);
+}
+
+/* === Khung: gold key-fret corners joined by a thin line === */
+.tet-frame {
+  position: absolute;
+  inset: 8px;
+  color: var(--tet-gold-500);
+  pointer-events: none;
+}
+
+.tet-frame::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 0 / calc(100% - 2 * var(--frame-corner)) 2px,
+    linear-gradient(currentColor, currentColor) 50% 100% / calc(100% - 2 * var(--frame-corner)) 2px,
+    linear-gradient(currentColor, currentColor) 0 50% / 2px calc(100% - 2 * var(--frame-corner)),
+    linear-gradient(currentColor, currentColor) 100% 50% / 2px calc(100% - 2 * var(--frame-corner));
+  background-repeat: no-repeat;
+}
+
+.tet-frame svg {
+  position: absolute;
+  display: block;
+}
+
+.tet-frame-tl { top: 0; left: 0; }
+.tet-frame-tr { top: 0; right: 0; transform: scaleX(-1); }
+.tet-frame-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.tet-frame-br { bottom: 0; right: 0; transform: scale(-1); }
+
+/* === Câu đối === */
+.tet-couplet {
+  padding: 5px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--tet-gold-300), var(--tet-gold-500) 50%, var(--tet-gold-700));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.tet-couplet-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 8px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--tet-red-600), var(--tet-red-800));
+  box-shadow: inset 0 0 0 3px var(--tet-red-800), inset 0 0 0 4px var(--tet-gold-500);
+  color: var(--tet-gold-300);
+  font-family: var(--font-tet);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* === Countdown to mùng 1 === */
+.tet-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-5);
+  padding: 6px var(--space-4);
+  border: 1px solid var(--tet-gold-500);
+  border-radius: var(--radius-full);
+  background: rgba(76, 9, 14, 0.75);
+}
+
+.tet-countdown-label {
+  color: var(--tet-gold-100);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tet-countdown-digit {
+  min-width: 26px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--tet-gold-300), var(--tet-gold-500));
+  color: var(--tet-red-900);
+  font-family: var(--font-data);
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* === New Year's Eve behind the dashboard and sign-in === */
+.tet-scenery {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tet-scenery > * {
+  position: absolute;
+}
+
+.tet-scenery-drum {
+  top: 50%;
+  left: 50%;
+  width: min(118vh, 1040px);
+  height: min(118vh, 1040px);
+  margin: calc(min(118vh, 1040px) / -2) 0 0 calc(min(118vh, 1040px) / -2);
+  color: var(--tet-gold-500);
+  opacity: 0.2;
+  animation: tet-turn 240s linear infinite;
+}
+
+@keyframes tet-turn {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.tet-fireworks {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tet-scenery-dao,
+.tet-scenery-mai {
+  top: 0;
+  width: clamp(200px, 33vw, 860px);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
+}
+
+.tet-scenery-dao { left: 0; }
+.tet-scenery-mai { right: 0; transform: scaleX(-1); }
+
+.tet-scenery-lanterns {
+  top: 0;
+  display: flex;
+  gap: 18px;
+}
+
+.tet-scenery-lanterns-left { left: 23vw; }
+.tet-scenery-lanterns-right { right: 23vw; }
+
+.tet-scenery-lanterns .tet-ornament {
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 0 22px var(--tet-glow));
+  animation: tet-sway 5s ease-in-out infinite;
+}
+
+.tet-scenery-lanterns .tet-ornament:nth-child(2) {
+  margin-top: 22px;
+  animation-delay: -2.2s;
+}
+
+.tet-scenery-couplet-left,
+.tet-scenery-couplet-right {
+  top: 50%;
+  translate: 0 -46%;
+}
+
+.tet-scenery-couplet-left { left: calc(50% - 390px); }
+.tet-scenery-couplet-right { right: calc(50% - 390px); }
+
+.tet-scenery-side {
+  bottom: 34px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.tet-scenery-side .tet-ornament {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+
+.tet-scenery-side .tet-ornament + .tet-ornament {
+  margin-left: -16px;
+}
+
+.tet-scenery-left { left: var(--space-4); }
+.tet-scenery-right { right: var(--space-5); bottom: 74px; } /* clear of the music player */
+
+/* The waves the Tết spread stands on. */
+.tet-clouds {
+  left: 0;
+  bottom: 0;
+}
+
+.tet-clouds-back {
+  height: 100px;
+  opacity: 0.6;
+}
+
+.tet-clouds-front {
+  height: 44px;
+}
+
+.tet-wave-a { fill: var(--tet-red-800); stroke: var(--tet-gold-500); stroke-width: 1.4; }
+.tet-wave-b { fill: var(--tet-red-600); stroke: var(--tet-gold-700); stroke-width: 1; }
+
+/* Big screens: the spread and the lanterns grow with the room. */
+@media (min-width: 1800px) {
+  .tet-scenery-side,
+  .tet-scenery-lanterns .tet-ornament {
+    zoom: 1.35;
+  }
+}
+
+@media (min-width: 2500px) {
+  .tet-scenery-side,
+  .tet-scenery-lanterns .tet-ornament {
+    zoom: 2;
+  }
+}
+
+/* Where the column in the middle needs the room, the spread goes first,
+   then the verses; branches and lanterns stay, smaller. */
+@media (max-width: 1240px) {
+  .tet-scenery-side {
+    display: none;
+  }
+}
+
+/* One lantern a side, so they don't crowd the branches and the title. */
+@media (max-width: 1600px) {
+  .tet-scenery-lanterns-left .tet-ornament:last-child,
+  .tet-scenery-lanterns-right .tet-ornament:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  .tet-scenery-couplet-left,
+  .tet-scenery-couplet-right,
+  .tet-scenery-lanterns {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-petals {
+    display: none;
+  }
+
+  .tet-garland-item,
+  .tet-scenery-drum,
+  .tet-scenery-lanterns .tet-ornament {
+    animation: none;
+  }
+}

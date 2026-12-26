@@ -8,7 +8,7 @@
   margin-bottom: var(--space-5);
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: linear-gradient(135deg, var(--xmas-green-800), var(--xmas-night));
+  background: linear-gradient(135deg, var(--tet-red-800), var(--tet-red-900));
   color: var(--surface-0);
   box-shadow: var(--shadow-sm);
 }
@@ -21,26 +21,25 @@
 }
 
 .shop-hero-label {
-  color: var(--xmas-ice);
+  color: var(--tet-gold-100);
 }
 
 .shop-hero-balance {
   font-family: var(--font-data);
   font-size: 36px;
   font-weight: 700;
-  color: var(--xmas-gold-500);
+  color: var(--tet-gold-500);
 }
 
 .shop-hero-note {
   color: var(--paper-200);
 }
 
-.shop-hero-holly {
+.shop-hero-art {
   position: absolute;
   right: var(--space-5);
   top: 50%;
-  transform: translateY(-50%) rotate(12deg);
-  opacity: 0.9;
+  transform: translateY(-50%);
 }
 
 .shop-tabs {
@@ -65,7 +64,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-5) var(--space-4) var(--space-4);
+  padding: 44px var(--space-5) var(--space-5);
   text-align: center;
   background: var(--surface-0);
   border: 1px solid var(--hairline);
@@ -80,18 +79,20 @@
 }
 
 .shop-card-equipped {
-  border-color: var(--xmas-green-600);
-  box-shadow: 0 0 0 2px var(--xmas-green-fill), var(--shadow-sm);
+  border-color: var(--tet-red-600);
+  box-shadow: 0 0 0 2px var(--tet-red-fill), var(--shadow-sm);
 }
 
 .shop-card-season {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: var(--xmas-red-fill);
-  color: var(--xmas-red-800);
+  background: var(--tet-red-fill);
+  color: var(--tet-red-800);
 }
 
 .shop-card-preview {
@@ -102,7 +103,7 @@
   height: 136px;
   margin-bottom: var(--space-2);
   border-radius: var(--radius-full);
-  background: radial-gradient(circle, var(--xmas-green-fill) 0 55%, transparent 56%);
+  background: radial-gradient(circle, var(--tet-red-fill) 0 55%, transparent 56%);
 }
 
 .shop-card-name {
@@ -116,4 +117,19 @@
 
 .shop-card .ui-button {
   width: 100%;
+}
+
+@media (max-width: 640px) {
+  .shop-hero {
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+  }
+
+  .shop-hero .ui-avatar {
+    zoom: 0.7;
+  }
+
+  .shop-hero-art {
+    display: none;
+  }
 }

@@ -17,7 +17,7 @@
 }
 
 .music-player-on {
-  border-color: var(--xmas-green-600);
+  border-color: var(--tet-red-600);
   padding-right: var(--space-4);
 }
 
@@ -30,14 +30,14 @@
   padding: 0;
   border: none;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--paper-200), var(--xmas-ice));
+  background: linear-gradient(135deg, var(--paper-200), var(--tet-gold-100));
   box-shadow: inset 0 1px 3px rgba(22, 35, 63, 0.2);
   cursor: pointer;
   transition: background 0.3s ease;
 }
 
 .music-player-on .music-switch {
-  background: linear-gradient(135deg, var(--xmas-red-600), var(--xmas-red-800));
+  background: linear-gradient(135deg, var(--tet-red-600), var(--tet-red-800));
 }
 
 .music-switch:focus-visible {
@@ -64,7 +64,7 @@
 
 .music-player-on .music-switch-knob {
   transform: translateX(24px);
-  color: var(--xmas-red-600);
+  color: var(--tet-red-600);
 }
 
 .music-player-hint {
@@ -96,7 +96,7 @@
   width: 3px;
   height: 4px;
   border-radius: 1px;
-  background: var(--xmas-green-600);
+  background: var(--tet-red-600);
 }
 
 .music-eq-playing i {
@@ -157,7 +157,7 @@
 
 .music-btn:hover {
   background: var(--paper-50);
-  border-color: var(--xmas-green-600);
+  border-color: var(--tet-red-600);
 }
 
 /* === Volume === */
@@ -171,7 +171,7 @@
 
 .music-volume input {
   width: 88px;
-  accent-color: var(--xmas-red-600);
+  accent-color: var(--tet-red-600);
   cursor: pointer;
 }
 
@@ -207,8 +207,8 @@
 }
 
 .music-mine-btn.is-open {
-  background: var(--xmas-green-fill);
-  border-color: var(--xmas-green-600);
+  background: var(--tet-red-fill);
+  border-color: var(--tet-red-600);
 }
 
 .music-mine-dot {
@@ -217,7 +217,7 @@
   height: 7px;
   margin-right: 5px;
   border-radius: 50%;
-  background: var(--xmas-gold-500);
+  background: var(--tet-gold-500);
   vertical-align: middle;
 }
 
@@ -285,7 +285,7 @@
 }
 
 .music-panel-list li.is-current {
-  background: var(--xmas-green-fill);
+  background: var(--tet-red-fill);
 }
 
 .music-panel-play,
@@ -301,7 +301,7 @@
 }
 
 .music-panel-play {
-  color: var(--xmas-green-800);
+  color: var(--tet-red-800);
 }
 
 .music-panel-delete {
@@ -312,7 +312,7 @@
 
 .music-panel-delete:hover:not(:disabled) {
   color: var(--error-600);
-  background: var(--xmas-red-fill);
+  background: var(--tet-red-fill);
 }
 
 .music-panel-propose,
@@ -327,14 +327,14 @@
 }
 
 .music-panel-propose {
-  border: 1px solid var(--xmas-green-600);
+  border: 1px solid var(--tet-red-600);
   background: var(--surface-0);
-  color: var(--xmas-green-800);
+  color: var(--tet-red-800);
   cursor: pointer;
 }
 
 .music-panel-propose:hover:not(:disabled) {
-  background: var(--xmas-green-fill);
+  background: var(--tet-red-fill);
 }
 
 .music-panel-badge {
@@ -343,14 +343,14 @@
 }
 
 .music-panel-badge.is-approved {
-  background: var(--xmas-green-fill);
-  color: var(--xmas-green-800);
+  background: var(--tet-red-fill);
+  color: var(--tet-red-800);
 }
 
 .music-panel-requests {
   margin-bottom: var(--space-3);
   padding: var(--space-2) var(--space-2) 0;
-  border: 1px dashed var(--xmas-gold-500);
+  border: 1px dashed var(--tet-gold-500);
   border-radius: var(--radius-sm);
 }
 
@@ -364,16 +364,16 @@
   flex-shrink: 0;
   width: 26px;
   height: 26px;
-  border: 1px solid var(--xmas-green-600);
+  border: 1px solid var(--tet-red-600);
   border-radius: 50%;
   background: var(--surface-0);
-  color: var(--xmas-green-800);
+  color: var(--tet-red-800);
   font-size: 12px;
   cursor: pointer;
 }
 
 .music-panel-approve:hover:not(:disabled) {
-  background: var(--xmas-green-fill);
+  background: var(--tet-red-fill);
 }
 
 .music-panel-grip {
@@ -464,7 +464,7 @@
 .music-panel-bar i {
   display: block;
   height: 100%;
-  background: var(--xmas-green-600);
+  background: var(--tet-red-600);
   transition: width 0.2s ease;
 }
 
